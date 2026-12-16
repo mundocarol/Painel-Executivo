@@ -1,0 +1,2464 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Mundo Carol • Painel Executivo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --bg:#f1f5f9;
+    --surface:#ffffff;
+    --dark:#0f172a;
+    --dark-2:#1e293b;
+    --text:#1e293b;
+    --muted:#64748b;
+    --border:#e2e8f0;
+    --primary:#2563eb;
+    --success:#16a34a;
+    --warning:#d97706;
+    --danger:#dc2626;
+    --purple:#7c3aed;
+    --teal:#0d9488;
+    --radius:16px;
+    --shadow:0 4px 16px rgba(15,23,42,0.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    padding-bottom:32px;
+    font-size:14px;
+  }
+
+  /* TOPBAR */
+  .topbar{
+    background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);
+    color:#fff;
+    padding:12px 16px;
+    position:sticky;
+    top:0;
+    z-index:100;
+    box-shadow:0 4px 18px rgba(15,23,42,0.18);
+  }
+  .topbar-inner{
+    max-width:1280px;
+    margin:0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width:0;
+  }
+  .brand-logo{
+    width:36px;height:36px;border-radius:10px;
+    background:linear-gradient(135deg,#3b82f6,#8b5cf6);
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;flex-shrink:0;
+  }
+  .brand-title{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand-sub{font-size:11px;color:#94a3b8;white-space:nowrap}
+  .top-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+  .btn-top{
+    background:rgba(255,255,255,0.12);
+    color:#fff;border:1px solid rgba(255,255,255,0.14);
+    border-radius:10px;padding:7px 12px;font-size:12px;font-weight:600;
+    cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .2s;
+  }
+  .btn-top:hover{background:rgba(255,255,255,0.22)}
+  .btn-back{
+    display:none;background:rgba(59,130,246,0.25);border-color:rgba(96,165,250,0.4);
+  }
+  .btn-back.show{display:inline-flex}
+
+  /* CONTAINER */
+  .container{max-width:1280px;margin:0 auto;padding:14px}
+
+  /* LATE ALERT */
+  .late-banner{
+    display:none;
+    background:#fef08a;border:2px solid #f59e0b;color:#9a3412;
+    border-radius:12px;padding:10px 14px;margin-bottom:14px;
+    align-items:center;justify-content:space-between;gap:10px;
+    animation:pulseBorder 2s infinite;
+  }
+  .late-banner.show{display:flex}
+  @keyframes pulseBorder{0%{box-shadow:0 0 0 0 rgba(245,158,11,0.45)}70%{box-shadow:0 0 0 10px rgba(245,158,11,0)}100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}}
+  .late-badge{background:#dc2626;color:#fff;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:800}
+  .btn-mute{
+    background:rgba(0,0,0,0.1);border:none;border-radius:8px;
+    padding:6px 10px;cursor:pointer;color:#9a3412;font-weight:700;font-size:12px;
+  }
+
+  /* KPI STRIP */
+  .kpi-strip{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+    margin-bottom:16px;
+  }
+  @media(max-width:768px){.kpi-strip{grid-template-columns:repeat(2,1fr);gap:8px}}
+  .kpi-card{
+    background:var(--surface);border-radius:14px;padding:12px 14px;
+    border:1px solid var(--border);box-shadow:var(--shadow);cursor:pointer;
+    transition:transform .15s;
+  }
+  .kpi-card:active{transform:scale(0.98)}
+  .kpi-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;margin-bottom:4px}
+  .kpi-val{font-size:18px;font-weight:800;color:var(--dark)}
+  .kpi-sub{font-size:11px;color:var(--muted);margin-top:2px}
+
+  /* APP ICON GRID - 3 POR LINHA NO CELULAR, 4 NO PC */
+  .section-heading{
+    font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;
+    letter-spacing:.5px;margin:8px 0 10px 2px;display:flex;justify-content:space-between;align-items:center;
+  }
+  .app-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:12px;
+  }
+  @media(max-width:768px){
+    .app-grid{
+      grid-template-columns:repeat(3,1fr);
+      gap:9px;
+    }
+  }
+  .app-tile{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:14px 8px 12px;
+    display:flex;flex-direction:column;align-items:center;text-align:center;
+    gap:8px;cursor:pointer;box-shadow:var(--shadow);position:relative;
+    transition:all .18s ease;
+  }
+  .app-tile:hover{transform:translateY(-2px);border-color:#93c5fd;box-shadow:0 8px 22px rgba(37,99,235,0.12)}
+  .app-tile:active{transform:scale(0.96)}
+  .tile-icon{
+    width:50px;height:50px;border-radius:14px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:22px;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,0.12);
+  }
+  @media(max-width:480px){
+    .app-tile{padding:11px 5px 10px;border-radius:14px;gap:6px}
+    .tile-icon{width:44px;height:44px;border-radius:12px;font-size:19px}
+  }
+  .tile-title{font-size:12px;font-weight:700;color:var(--dark);line-height:1.2}
+  .tile-meta{font-size:10.5px;font-weight:600;color:var(--muted);line-height:1.1}
+  @media(max-width:480px){
+    .tile-title{font-size:11px}
+    .tile-meta{font-size:9.5px}
+  }
+  .tile-badge{
+    position:absolute;top:7px;right:7px;
+    background:var(--danger);color:#fff;font-size:10px;font-weight:800;
+    padding:2px 6px;border-radius:999px;min-width:18px;text-align:center;
+  }
+  .tile-badge.blue{background:var(--primary)}
+  .tile-badge.green{background:var(--success)}
+  .tile-badge.amber{background:var(--warning)}
+
+  /* CORES DOS ÍCONES */
+  .ic-blue{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}
+  .ic-green{background:linear-gradient(135deg,#22c55e,#15803d)}
+  .ic-orange{background:linear-gradient(135deg,#f97316,#c2410c)}
+  .ic-purple{background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
+  .ic-teal{background:linear-gradient(135deg,#14b8a6,#0f766e)}
+  .ic-indigo{background:linear-gradient(135deg,#6366f1,#4338ca)}
+  .ic-amber{background:linear-gradient(135deg,#f59e0b,#b45309)}
+  .ic-cyan{background:linear-gradient(135deg,#06b6d4,#0e7490)}
+  .ic-rose{background:linear-gradient(135deg,#f43f5e,#be123c)}
+  .ic-slate{background:linear-gradient(135deg,#475569,#1e293b)}
+  .ic-emerald{background:linear-gradient(135deg,#10b981,#047857)}
+  .ic-red{background:linear-gradient(135deg,#ef4444,#b91c1c)}
+
+  /* VIEWS INTERNAS */
+  .view-section{display:none;animation:fadeIn .18s ease}
+  .view-section.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  .panel-header{
+    background:var(--surface);border:1px solid var(--border);border-radius:14px;
+    padding:14px;margin-bottom:12px;box-shadow:var(--shadow);
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+  }
+  .panel-title{font-size:17px;font-weight:800;color:var(--dark);display:flex;align-items:center;gap:8px}
+  .filter-bar{
+    background:var(--surface);border:1px solid var(--border);border-radius:14px;
+    padding:12px;margin-bottom:12px;box-shadow:var(--shadow);
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .filter-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .chip{
+    padding:7px 12px;border-radius:999px;border:1px solid var(--border);
+    background:#f8fafc;color:var(--text);font-size:12px;font-weight:600;
+    cursor:pointer;transition:all .15s;white-space:nowrap;
+  }
+  .chip:hover{background:#e2e8f0}
+  .chip.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .chip.warn.active{background:var(--warning);border-color:var(--warning)}
+  .chip.danger.active{background:var(--danger);border-color:var(--danger)}
+  .input-ctrl{
+    padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;
+    font-size:12.5px;font-family:inherit;background:#fff;color:var(--text);
+  }
+
+  /* SUMMARY GRID INTERNA */
+  .stats-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:10px;margin-bottom:12px;
+  }
+  .stat-box{
+    background:var(--surface);border:1px solid var(--border);border-radius:12px;
+    padding:12px;box-shadow:var(--shadow);
+  }
+  .stat-box.dark{background:linear-gradient(135deg,#1e293b,#334155);color:#fff;border:none}
+  .stat-box .lbl{font-size:11px;font-weight:600;opacity:.75;text-transform:uppercase}
+  .stat-box .val{font-size:19px;font-weight:800;margin-top:4px}
+  .stat-box .sub{font-size:11px;opacity:.75;margin-top:2px}
+
+  /* CARDS DE CONTEÚDO */
+  .cards-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;
+  }
+  @media(max-width:480px){.cards-grid{grid-template-columns:1fr}}
+  .card{
+    background:var(--surface);border:1px solid var(--border);border-radius:12px;
+    padding:12px;box-shadow:var(--shadow);position:relative;
+  }
+  .card.status-unprinted{background:#fff7ed;border-color:#fb923c;border-width:2px}
+  .card.status-mounted{background:#f0fdf4;border-color:#22c55e;border-width:2px}
+  .card.status-route{background:#eff6ff;border-color:#3b82f6;border-width:2px}
+  .card.status-done{background:#f1f5f9;border-color:#94a3b8;color:#475569}
+  .card.status-manual{background:#efebe9;border-color:#795548;border-width:2px}
+  .card.status-city{background:#fefce8;border-color:#eab308;border-width:2px}
+  .card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+  .badge{
+    display:inline-flex;align-items:center;gap:4px;
+    padding:2px 7px;border-radius:6px;font-size:10px;font-weight:700;
+  }
+  .b-red{background:#fee2e2;color:#b91c1c}
+  .b-green{background:#dcfce7;color:#15803d}
+  .b-blue{background:#dbeafe;color:#1d4ed8}
+  .b-amber{background:#fef3c7;color:#b45309}
+  .b-gray{background:#e2e8f0;color:#334155}
+  .b-purple{background:#ede9fe;color:#6d28d9}
+
+  /* TABELAS RESPONSIVAS */
+  .table-wrap{
+    background:var(--surface);border:1px solid var(--border);border-radius:12px;
+    overflow-x:auto;box-shadow:var(--shadow);margin-bottom:12px;
+  }
+  table{width:100%;border-collapse:collapse;font-size:12px;min-width:600px}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
+  th{background:#f8fafc;font-weight:700;color:#475569;font-size:11px;text-transform:uppercase;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  .tr-sun{background:#fef2f2}
+  .tr-sat{background:#eff6ff}
+  .tr-hol{background:#fffbeb}
+  .tr-warn{background:#fef3c7}
+
+  /* ABAS INTERNAS */
+  .inner-tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+  .inner-tab{
+    padding:9px 14px;border-radius:10px;border:1px solid var(--border);
+    background:#fff;font-weight:700;font-size:12.5px;cursor:pointer;color:var(--muted);
+  }
+  .inner-tab.active{background:var(--dark-2);color:#fff;border-color:var(--dark-2)}
+
+  /* BARRA DE PROGRESSO / COMPARATIVO */
+  .bar-bg{width:100%;height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:6px}
+  .bar-fill{height:100%;border-radius:999px}
+
+  /* MODAL */
+  .modal{
+    display:none;position:fixed;inset:0;background:rgba(15,23,42,0.72);
+    z-index:500;align-items:center;justify-content:center;padding:14px;
+  }
+  .modal.show{display:flex}
+  .modal-box{
+    background:#fff;border-radius:16px;width:100%;max-width:680px;
+    max-height:88vh;display:flex;flex-direction:column;overflow:hidden;
+    box-shadow:0 20px 50px rgba(0,0,0,0.3);
+  }
+  .modal-head{
+    background:var(--dark-2);color:#fff;padding:14px 16px;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .modal-body{padding:16px;overflow-y:auto;font-size:13px}
+  .btn-close{
+    background:rgba(255,255,255,0.18);border:none;color:#fff;
+    width:30px;height:30px;border-radius:8px;font-size:18px;cursor:pointer;
+  }
+  .detail-item{
+    padding:8px 10px;background:#f8fafc;border-left:3px solid var(--primary);
+    border-radius:6px;margin-bottom:8px;
+  }
+  .detail-item .k{font-size:11px;font-weight:700;color:var(--muted)}
+  .detail-item .v{font-size:13px;color:var(--dark);margin-top:2px;word-break:break-word}
+
+  .btn-primary{
+    background:var(--primary);color:#fff;border:none;border-radius:8px;
+    padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .btn-success{background:var(--success);color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer}
+  .btn-outline{background:#fff;color:var(--text);border:1px solid #cbd5e1;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;cursor:pointer}
+
+  .empty{text-align:center;padding:36px 16px;background:#fff;border-radius:14px;border:1px dashed #cbd5e1;color:var(--muted)}
+  .spin{display:inline-block;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* IMPRESSÃO A4 (KM / PONTO) */
+  @media print{
+    body{background:#fff;padding:0}
+    .topbar,.no-print,.filter-bar,.inner-tabs,.panel-header button{display:none !important}
+    .view-section{display:none !important}
+    .view-section.active{display:block !important}
+    .table-wrap,.card,.stat-box{box-shadow:none !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <button class="btn-top btn-back" id="btnBack" onclick="goHome()">
+        <i class="fas fa-arrow-left"></i> Início
+      </button>
+      <div class="brand-logo">🏢</div>
+      <div>
+        <div class="brand-title" id="topTitle">Mundo Carol • Visão Geral</div>
+        <div class="brand-sub" id="lastSyncText">Carregando dados da empresa...</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn-top" onclick="loadAllData(true)" id="btnRefresh">
+        <i class="fas fa-sync-alt" id="refreshIcon"></i> <span class="hide-xs">Atualizar</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ALERTA GLOBAL DE ATRASADOS -->
+  <div class="late-banner" id="lateBanner">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:13px;">
+      <span>⚠️ PEDIDOS ATRASADOS HOJE</span>
+      <span class="late-badge" id="lateBannerCount">0</span>
+      <button class="btn-outline" style="padding:4px 8px;font-size:11px;" onclick="openView('agenda',{status:'ATRASADO'})">Ver agora</button>
+    </div>
+    <button class="btn-mute" id="btnMute" onclick="toggleMuteAlert()">
+      <i class="fas fa-volume-up" id="muteIcon"></i> Silenciar
+    </button>
+  </div>
+
+  <!-- =========================================================
+       HOME: KPIs + GRADE DE ÍCONES (3 POR LINHA NO CELULAR)
+       ========================================================= -->
+  <section id="view-home" class="view-section active">
+    <div class="kpi-strip">
+      <div class="kpi-card" onclick="openView('agenda')">
+        <div class="kpi-label">📅 Entregas Hoje</div>
+        <div class="kpi-val" id="kpiEntregasVal">—</div>
+        <div class="kpi-sub" id="kpiEntregasSub">Carregando...</div>
+      </div>
+      <div class="kpi-card" onclick="openView('vendas_geral')">
+        <div class="kpi-label">💰 Vendas Hoje (Todas)</div>
+        <div class="kpi-val" id="kpiVendasVal" style="color:var(--success)">—</div>
+        <div class="kpi-sub" id="kpiVendasSub">Cestas + MC + Papelaria</div>
+      </div>
+      <div class="kpi-card" onclick="openView('vendas_mc')">
+        <div class="kpi-label">📦 MC Embalagens</div>
+        <div class="kpi-val" id="kpiMCVal">—</div>
+        <div class="kpi-sub" id="kpiMCSub">Pedidos hoje / pendentes</div>
+      </div>
+      <div class="kpi-card" onclick="openView('rotas')">
+        <div class="kpi-label">🚚 Rotas Hoje</div>
+        <div class="kpi-val" id="kpiRotasVal">—</div>
+        <div class="kpi-sub" id="kpiRotasSub">Entregas concluídas</div>
+      </div>
+    </div>
+
+    <div class="section-heading">
+      <span>Módulos de Acompanhamento</span>
+      <span id="homeDateLabel" style="font-size:11px;"></span>
+    </div>
+
+    <!-- 12 ÍCONES -> 3 POR LINHA NO CELULAR (4 LINHAS) / 4 POR LINHA NO PC (3 LINHAS) -->
+    <div class="app-grid">
+      <div class="app-tile" onclick="openView('agenda')">
+        <span class="tile-badge blue" id="badgeAgenda">0</span>
+        <div class="tile-icon ic-blue"><i class="fas fa-calendar-day"></i></div>
+        <div class="tile-title">Agenda Entregas</div>
+        <div class="tile-meta" id="metaAgenda">Hoje</div>
+      </div>
+
+      <div class="app-tile" onclick="openView('envios')">
+        <span class="tile-badge amber" id="badgeEnvios">0</span>
+        <div class="tile-icon ic-amber"><i class="fas fa-box-open"></i></div>
+        <div class="tile-title">Outra Cidade</div>
+        <div class="tile-meta">Envios pendentes</div>
+      </div>
+
+      <div class="app-tile" onclick="openView('rotas')">
+        <span class="tile-badge green" id="badgeRotas">0</span>
+        <div class="tile-icon ic-cyan"><i class="fas fa-route"></i></div>
+        <div class="tile-title">Rotas</div>
+        <div class="tile-meta" id="metaRotas">Entregadores</div>
+      </div>
+
+      <div class="app-tile" onclick="openView('vendas_geral')">
+        <div class="tile-icon ic-green"><i class="fas fa-chart-pie"></i></div>
+        <div class="tile-title">Vendas Todas Lojas</div>
+        <div class="tile-meta" id="metaVendasGeral">Hoje</div>
+      </div>
+
+      <div class="app-tile" onclick="openView('vendas_cestas')">
+        <div class="tile-icon ic-emerald"><i class="fas fa-gift"></i></div>
+        <div class="tile-title">Mundo Carol Cestas</div>
+        <div class="tile-meta" id="metaCestas">Online + Balcão</div>
+      </div>
+
+      <div class="app-tile" onclick="openView('vendas_mc')">
+        <span class="tile-badge" id="badgeMCPend">0</span>
+        <div class="tile-icon ic-orange"><i class="fas fa-boxes"></i></div>
+        <div class="tile-title">MC Embalagens</div>
+        <div class="tile-meta" id="metaMC">Vendas e pend.</div>
+      </div>
+
+      <div class="app-tile" onclick="openView('vendas_papelaria')">
+        <div class="tile-icon ic-indigo"><i class="fas fa-pen-ruler"></i></div>
+        <div class="tile-title">Papelaria</div>
+        <div class="tile-meta" id="metaPapelaria">Loja Física</div>
+      </div>
+
+      <div class="app-tile" onclick="openView('km_saldo')">
+        <div class="tile-icon ic-teal"><i class="fas fa-motorcycle"></i></div>
+        <div class="tile-title">KM & Saldo Motoq.</div>
+        <div class="tile-meta">Relatório e acertos</div>
+      </div>
+
+      <div class="app-tile" onclick="openView('avaliacoes')">
+        <div class="tile-icon ic-rose"><i class="fas fa-star"></i></div>
+        <div class="tile-title">Avaliações Google</div>
+        <div class="tile-meta">MC & Embalagens</div>
+      </div>
+
+      <div class="app-tile" onclick="openView('ponto')">
+        <span class="tile-badge amber" id="badgePonto">0</span>
+        <div class="tile-icon ic-purple"><i class="fas fa-clock"></i></div>
+        <div class="tile-title">Cartão de Ponto</div>
+        <div class="tile-meta">Funcionários</div>
+      </div>
+
+      <div class="app-tile" onclick="openView('banco_horas')">
+        <div class="tile-icon ic-slate"><i class="fas fa-balance-scale"></i></div>
+        <div class="tile-title">Banco Horas & Folgas</div>
+        <div class="tile-meta">Saldos e feriados</div>
+      </div>
+
+      <div class="app-tile" onclick="openView('alertas')">
+        <span class="tile-badge" id="badgeAlertas">0</span>
+        <div class="tile-icon ic-red"><i class="fas fa-bell"></i></div>
+        <div class="tile-title">Central de Alertas</div>
+        <div class="tile-meta">Pendências gerais</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       1. AGENDA DE ENTREGAS
+       ========================================================= -->
+  <section id="view-agenda" class="view-section">
+    <div class="panel-header">
+      <div class="panel-title">📅 Agenda de Entregas</div>
+      <div id="agendaCountLabel" style="font-size:12px;font-weight:700;color:var(--muted)">0 pedidos</div>
+    </div>
+    <div class="filter-bar">
+      <div class="filter-row">
+        <button class="chip active" data-ag-date="today" onclick="setAgendaDate('today',this)">Hoje</button>
+        <button class="chip" data-ag-date="tomorrow" onclick="setAgendaDate('tomorrow',this)">Amanhã</button>
+        <button class="chip" data-ag-date="yesterday" onclick="setAgendaDate('yesterday',this)">Ontem</button>
+        <button class="chip" data-ag-date="sunday" onclick="setAgendaDate('sunday',this)">Domingo</button>
+        <input type="date" class="input-ctrl" id="agDatePick" onchange="setAgendaDate('custom')">
+        <span style="font-size:11px;color:var(--muted)">ou De:</span>
+        <input type="date" class="input-ctrl" id="agDateStart">
+        <span style="font-size:11px;color:var(--muted)">Até:</span>
+        <input type="date" class="input-ctrl" id="agDateEnd">
+        <button class="btn-primary" onclick="setAgendaDate('range')">Filtrar Período</button>
+      </div>
+      <div class="filter-row">
+        <button class="chip active" data-ag-st="TODOS" onclick="setAgendaStatus('TODOS',this)">Todos</button>
+        <button class="chip warn" data-ag-st="SEM_IMPRIMIR" onclick="setAgendaStatus('SEM_IMPRIMIR',this)">Sem Imprimir</button>
+        <button class="chip danger" data-ag-st="ATRASADO" onclick="setAgendaStatus('ATRASADO',this)">Atrasados</button>
+        <button class="chip" data-ag-st="EM_ROTA" onclick="setAgendaStatus('EM_ROTA',this)">Em Rota</button>
+        <button class="chip" data-ag-st="ENTREGUE" onclick="setAgendaStatus('ENTREGUE',this)">Entregues</button>
+        <button class="chip" data-ag-st="RETIRADA" onclick="setAgendaStatus('RETIRADA',this)">Retirada Loja</button>
+        <input type="text" class="input-ctrl" id="agSearch" placeholder="Buscar cliente, pedido, bairro..." oninput="renderAgenda()" style="flex:1;min-width:180px;">
+      </div>
+    </div>
+    <div id="agendaList" class="cards-grid"></div>
+  </section>
+
+  <!-- =========================================================
+       2. ENVIOS OUTRA CIDADE
+       ========================================================= -->
+  <section id="view-envios" class="view-section">
+    <div class="panel-header">
+      <div class="panel-title">📦 Envios (Outra Cidade)</div>
+      <div class="filter-row">
+        <button class="chip active" onclick="renderEnvios('PENDENTE',this)">Pendentes</button>
+        <button class="chip" onclick="renderEnvios('ENTREGUE',this)">Entregues</button>
+        <button class="chip" onclick="renderEnvios('TODOS',this)">Todos</button>
+      </div>
+    </div>
+    <div id="enviosList" class="cards-grid"></div>
+  </section>
+
+  <!-- =========================================================
+       3. ROTAS DOS ENTREGADORES
+       ========================================================= -->
+  <section id="view-rotas" class="view-section">
+    <div class="panel-header">
+      <div class="panel-title">🚚 Rotas dos Entregadores</div>
+      <div id="rotasHeaderCount" style="font-size:12px;font-weight:700;color:var(--muted)"></div>
+    </div>
+    <div class="filter-bar">
+      <div class="filter-row">
+        <button class="chip active" onclick="setRotasFilter('today',this)">Hoje</button>
+        <button class="chip" onclick="setRotasFilter('yesterday',this)">Ontem</button>
+        <button class="chip" onclick="setRotasFilter('tomorrow',this)">Amanhã</button>
+        <button class="chip" onclick="setRotasFilter('7days',this)">Últimos 7 dias</button>
+        <button class="chip" onclick="setRotasFilter('month',this)">Este Mês</button>
+        <input type="date" class="input-ctrl" id="rotasDatePick" onchange="setRotasFilter('custom')">
+        <select class="input-ctrl" id="rotasDriverPick" onchange="renderRotasView()">
+          <option value="TODOS">Todos Entregadores</option>
+        </select>
+      </div>
+    </div>
+    <div id="rotasContent"></div>
+  </section>
+
+  <!-- =========================================================
+       4, 5, 6, 7. VENDAS (TODAS / CESTAS / MC EMBALAGENS / PAPELARIA)
+       ========================================================= -->
+  <section id="view-vendas" class="view-section">
+    <div class="panel-header">
+      <div class="panel-title" id="vendasPanelTitle">💰 Vendas</div>
+      <div class="inner-tabs" style="margin:0;">
+        <button class="inner-tab" id="vTab-geral" onclick="switchVendasScope('geral')">Todas Lojas</button>
+        <button class="inner-tab" id="vTab-cestas" onclick="switchVendasScope('cestas')">MC Cestas</button>
+        <button class="inner-tab" id="vTab-mc" onclick="switchVendasScope('mc')">MC Embalagens</button>
+        <button class="inner-tab" id="vTab-papelaria" onclick="switchVendasScope('papelaria')">Papelaria</button>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="filter-row">
+        <button class="chip active" data-vp="today" onclick="setVendasPeriod('today',this)">Hoje</button>
+        <button class="chip" data-vp="yesterday" onclick="setVendasPeriod('yesterday',this)">Ontem</button>
+        <button class="chip" data-vp="7days" onclick="setVendasPeriod('7days',this)">7 Dias</button>
+        <button class="chip" data-vp="month" onclick="setVendasPeriod('month',this)">Este Mês</button>
+        <button class="chip" data-vp="all" onclick="setVendasPeriod('all',this)">Tudo</button>
+        <input type="date" class="input-ctrl" id="vDateSingle" onchange="setVendasPeriod('single')">
+        <span style="font-size:11px;color:var(--muted)">De:</span>
+        <input type="date" class="input-ctrl" id="vDateStart">
+        <span style="font-size:11px;color:var(--muted)">Até:</span>
+        <input type="date" class="input-ctrl" id="vDateEnd">
+        <button class="btn-primary" onclick="setVendasPeriod('range')">Aplicar</button>
+      </div>
+      <div class="filter-row" id="vendasExtraFilterRow" style="display:none;">
+        <input type="text" class="input-ctrl" id="vSearch" placeholder="Filtrar cliente, vendedor, pagamento, pedido..." oninput="renderVendasView()" style="flex:1;min-width:200px;">
+        <select class="input-ctrl" id="vMCStatusFilter" onchange="renderVendasView()" style="display:none;">
+          <option value="VALIDOS">Válidos (sem cancelados)</option>
+          <option value="PENDENTES">Somente Pendentes / Pagos</option>
+          <option value="TODOS">Todos (incl. Cancelados)</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="vendasStats" class="stats-grid"></div>
+    <div id="vendasBody"></div>
+  </section>
+
+  <!-- =========================================================
+       8. RELATÓRIO DE KM & SALDO DO MOTOQUEIRO (JUNTOS)
+       ========================================================= -->
+  <section id="view-km_saldo" class="view-section">
+    <div class="panel-header">
+      <div class="panel-title">🏍️ Relatório de KM &amp; Saldo dos Motoqueiros</div>
+      <button class="btn-primary no-print" onclick="window.print()"><i class="fas fa-print"></i> Imprimir A4</button>
+    </div>
+    <div class="filter-bar no-print">
+      <div class="filter-row">
+        <button class="chip active" onclick="setKmPeriod('today',this)">Hoje</button>
+        <button class="chip" onclick="setKmPeriod('yesterday',this)">Ontem</button>
+        <button class="chip" onclick="setKmPeriod('7days',this)">7 Dias</button>
+        <button class="chip" onclick="setKmPeriod('month',this)">Este Mês</button>
+        <span style="font-size:11px;color:var(--muted)">De:</span>
+        <input type="date" class="input-ctrl" id="kmStart">
+        <span style="font-size:11px;color:var(--muted)">Até:</span>
+        <input type="date" class="input-ctrl" id="kmEnd">
+        <button class="btn-primary" onclick="setKmPeriod('range')">Filtrar</button>
+        <select class="input-ctrl" id="kmDriverFilter" onchange="renderKmSaldo()">
+          <option value="TODOS">Todos Motoqueiros</option>
+        </select>
+      </div>
+      <div class="filter-row" style="font-size:12px;color:var(--muted);">
+        <span>Valores padrão p/ simulação rápida:</span>
+        <label>R$/KM: <input type="number" step="0.10" id="cfgValorKm" class="input-ctrl" style="width:75px;" value="1.50" onchange="saveKmDefaults()"></label>
+        <label>R$/Entrega: <input type="number" step="0.50" id="cfgValorEntrega" class="input-ctrl" style="width:75px;" value="0.00" onchange="saveKmDefaults()"></label>
+        <label>Diária Rota: <input type="number" step="1.00" id="cfgDiariaRota" class="input-ctrl" style="width:80px;" value="0.00" onchange="saveKmDefaults()"></label>
+      </div>
+    </div>
+
+    <div class="inner-tabs no-print">
+      <button class="inner-tab active" id="kmTab-resumo" onclick="switchKmTab('resumo')">💰 Saldo por Motoqueiro</button>
+      <button class="inner-tab" id="kmTab-rotas" onclick="switchKmTab('rotas')">🛣️ Detalhamento de KM por Rota</button>
+    </div>
+
+    <div id="kmSaldoBody"></div>
+  </section>
+
+  <!-- =========================================================
+       9. AVALIAÇÕES GOOGLE (MUNDO CAROL & MC EMBALAGENS)
+       ========================================================= -->
+  <section id="view-avaliacoes" class="view-section">
+    <div class="panel-header">
+      <div class="panel-title">⭐ Avaliações Google (Mundo Carol &amp; MC Embalagens)</div>
+      <button class="btn-outline" onclick="toggleGoogleConfig()"><i class="fas fa-cog"></i> Configurar API / Proxy</button>
+    </div>
+
+    <div id="googleConfigBox" class="filter-bar" style="display:none;background:#fffbeb;border-color:#fde68a;">
+      <div style="font-weight:700;color:#92400e;">⚙️ Configuração para buscar avaliações reais automaticamente</div>
+      <div style="font-size:12px;color:#78350f;line-height:1.5;">
+        O Google bloqueia leitura direta de avaliações no navegador sem API. Para puxar em tempo real aqui dentro, cole uma <strong>URL de Google Apps Script (Proxy)</strong> que retorne JSON das 2 lojas, <strong>ou</strong> sua <strong>Google Places API Key + Place IDs</strong>.
+      </div>
+      <div class="filter-row">
+        <input type="text" class="input-ctrl" id="gAppsUrl" placeholder="URL Apps Script (opcional, mais simples)" style="flex:2;min-width:220px;">
+        <input type="text" class="input-ctrl" id="gApiKey" placeholder="Google Places API Key (opcional)" style="flex:1;min-width:180px;">
+      </div>
+      <div class="filter-row">
+        <input type="text" class="input-ctrl" id="gPlaceMC" placeholder="Place ID Mundo Carol Cestas" style="flex:1;min-width:180px;">
+        <input type="text" class="input-ctrl" id="gPlaceEmb" placeholder="Place ID MC Embalagens" style="flex:1;min-width:180px;">
+        <button class="btn-success" onclick="saveGoogleConfig()">Salvar &amp; Buscar</button>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="filter-row">
+        <button class="chip active" onclick="setReviewStore('TODAS',this)">Ambas as Lojas</button>
+        <button class="chip" onclick="setReviewStore('MUNDO_CAROL',this)">🌸 Mundo Carol</button>
+        <button class="chip" onclick="setReviewStore('MC_EMBALAGENS',this)">📦 MC Embalagens</button>
+        <select class="input-ctrl" id="reviewStarFilter" onchange="renderAvaliacoes()">
+          <option value="TODAS">Todas as notas</option>
+          <option value="5">⭐⭐⭐⭐⭐ (5 estrelas)</option>
+          <option value="4">⭐⭐⭐⭐ (4 estrelas)</option>
+          <option value="3">⭐⭐⭐ (3 ou menos)</option>
+        </select>
+        <button class="btn-outline" onclick="openAddManualReview()">+ Registrar Avaliação Manual</button>
+      </div>
+    </div>
+
+    <div id="avaliacoesBody"></div>
+  </section>
+
+  <!-- =========================================================
+       10. CARTÃO DE PONTO DOS FUNCIONÁRIOS
+       ========================================================= -->
+  <section id="view-ponto" class="view-section">
+    <div class="panel-header">
+      <div class="panel-title">⏰ Cartão de Ponto dos Funcionários</div>
+      <div class="filter-row">
+        <input type="month" class="input-ctrl" id="pontoMonth" onchange="renderPontoView()">
+        <select class="input-ctrl" id="pontoEmpSelect" onchange="renderPontoView()"></select>
+        <button class="btn-outline no-print" onclick="window.print()"><i class="fas fa-print"></i> Imprimir</button>
+      </div>
+    </div>
+    <div id="pontoHojeStrip" style="margin-bottom:12px;"></div>
+    <div id="pontoBody"></div>
+  </section>
+
+  <!-- =========================================================
+       11. BANCO DE HORAS, FOLGAS E FERIADOS PENDENTES
+       ========================================================= -->
+  <section id="view-banco_horas" class="view-section">
+    <div class="panel-header">
+      <div class="panel-title">🏦 Banco de Horas, Folgas &amp; Feriados</div>
+      <div class="filter-row">
+        <input type="month" class="input-ctrl" id="bhMonth" onchange="renderBancoHorasView()">
+        <select class="input-ctrl" id="bhEmpSelect" onchange="renderBancoHorasView()">
+          <option value="TODOS">Resumo Geral da Equipe</option>
+        </select>
+        <button class="btn-outline no-print" onclick="window.print()"><i class="fas fa-print"></i> Imprimir</button>
+      </div>
+    </div>
+    <div id="bhBody"></div>
+  </section>
+
+  <!-- =========================================================
+       12. CENTRAL DE ALERTAS E PENDÊNCIAS
+       ========================================================= -->
+  <section id="view-alertas" class="view-section">
+    <div class="panel-header">
+      <div class="panel-title">🔔 Central de Alertas &amp; Visão de Pendências</div>
+      <span style="font-size:12px;color:var(--muted)">Tudo o que precisa da sua atenção hoje</span>
+    </div>
+    <div id="alertasBody"></div>
+  </section>
+
+</main>
+
+<!-- MODAL GENÉRICO DE DETALHES -->
+<div class="modal" id="detailModal" onclick="if(event.target===this)closeDetailModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <strong id="detailModalTitle">Detalhes</strong>
+      <button class="btn-close" onclick="closeDetailModal()">×</button>
+    </div>
+    <div class="modal-body" id="detailModalBody"></div>
+  </div>
+</div>
+
+<!-- MODAL REGISTRO MANUAL DE AVALIAÇÃO GOOGLE -->
+<div class="modal" id="manualReviewModal" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal-box" style="max-width:460px;">
+    <div class="modal-head">
+      <strong>⭐ Registrar Avaliação Google</strong>
+      <button class="btn-close" onclick="document.getElementById('manualReviewModal').classList.remove('show')">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <label>Loja:
+          <select class="input-ctrl" id="mrLoja" style="width:100%;margin-top:4px;">
+            <option value="MUNDO_CAROL">Mundo Carol</option>
+            <option value="MC_EMBALAGENS">MC Embalagens</option>
+          </select>
+        </label>
+        <label>Nome do Cliente:
+          <input type="text" class="input-ctrl" id="mrAutor" style="width:100%;margin-top:4px;" placeholder="Ex: Maria Silva">
+        </label>
+        <label>Estrelas:
+          <select class="input-ctrl" id="mrNota" style="width:100%;margin-top:4px;">
+            <option value="5">5 Estrelas</option>
+            <option value="4">4 Estrelas</option>
+            <option value="3">3 Estrelas</option>
+            <option value="2">2 Estrelas</option>
+            <option value="1">1 Estrela</option>
+          </select>
+        </label>
+        <label>Data:
+          <input type="date" class="input-ctrl" id="mrData" style="width:100%;margin-top:4px;">
+        </label>
+        <label>Comentário:
+          <textarea class="input-ctrl" id="mrTexto" rows="3" style="width:100%;margin-top:4px;" placeholder="Texto da avaliação..."></textarea>
+        </label>
+        <button class="btn-success" onclick="saveManualReview()">Salvar Avaliação</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// CONFIGURAÇÕES E CONEXÕES (MANTIDAS DOS SEUS ARQUIVOS)
+// ============================================================
+const CFG = {
+  SHEET_MAIN_ID: '1zsIUvR7eHuk3A0rgjnKBv1niPPKTrdF9FW31onlevgA',
+  SHEET_BH_ID: '1_jZmnHZSuj3J1IO9LtKCYPzgWrGLETUNusswhq-b2WQ',
+  GOOGLE_API_KEY: 'AIzaSyAtHI0KGE9dWSQIQQtQLS95i3kuLTD0bSM',
+  BALCAO_URL: 'https://script.google.com/macros/s/AKfycbwfkTKfoTwTzQfL_Hn4ls5tNVkVV5BMti1Y2gNnrde0QEhJfxYD_9q6NBUGzQd7uqB1/exec',
+  MC_EMB_URL: 'https://script.google.com/macros/s/AKfycbzgS8t9-G11EQU1J5prf2njyxB5kFqIYc9EuUT77d3rihWzVQrGpKNRKxYTGafZUtMtHw/exec',
+  SB_PAG_URL: 'https://ddtiraoxbxexstozncwj.supabase.co',
+  SB_PAG_KEY: 'sb_publishable_JJBVWA5QR9N9WZTJ_PROcA_PaioDgKR',
+  SB_OP_URL: 'https://cwtinzjbjffilxuglufw.supabase.co',
+  SB_OP_KEY: 'sb_publishable_dRtQpDoA5HPPPCpIEzpL5w_NEk3z-G_',
+  SB_PONTO_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN3dGluempiamZmaWx4dWdsdWZ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0MDY1OTgsImV4cCI6MjA5NTk4MjU5OH0.zlPbCUYrEZm3vxxZEosDu5Ym-ljJIWHQjLroi44ZAkU'
+};
+
+const sbPag = window.supabase.createClient(CFG.SB_PAG_URL, CFG.SB_PAG_KEY);
+const sbOp  = window.supabase.createClient(CFG.SB_OP_URL, CFG.SB_OP_KEY);
+const sbPonto = window.supabase.createClient(CFG.SB_OP_URL, CFG.SB_PONTO_KEY);
+
+// ============================================================
+// ESTADO GLOBAL
+// ============================================================
+const DB = {
+  sheetEntregasRaw: [],
+  manualOrders: [],
+  pedidosCodigos: [],
+  paymentsByOrder: {},
+  paymentsByLink: {},
+  allEvents: [],
+  rotas: [],
+  rotaItens: [],
+  routeInfoByUid: {},
+  vendasCestasOnline: [],
+  vendasBalcao: [],
+  vendasPapelaria: [],
+  vendasMC: [],
+  mcPedidosSupa: [],
+  funcionarios: [],
+  feriados: [],
+  registrosPontoCache: {},
+  logsGestorCache: {},
+  cadastroSheet: [],
+  googleReviews: { MUNDO_CAROL: [], MC_EMBALAGENS: [], stats: {} }
+};
+
+const UI = {
+  currentView: 'home',
+  alertaSilenciado: false,
+  audioCtx: null,
+  soundInterval: null,
+  agendaDateMode: 'today',
+  agendaStatus: 'TODOS',
+  rotasFilterMode: 'today',
+  vendasScope: 'geral',
+  vendasPeriod: 'today',
+  kmPeriod: 'today',
+  kmTab: 'resumo',
+  reviewStore: 'TODAS'
+};
+
+// ============================================================
+// UTILITÁRIOS DE DATA, MOEDA E TEXTO
+// ============================================================
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fmtBRL = v => 'R$ ' + (Number(v)||0).toFixed(2).replace('.', ',');
+const parseNum = v => {
+  if (typeof v === 'number') return isNaN(v) ? 0 : v;
+  if (!v) return 0;
+  const n = parseFloat(String(v).replace(/[^\d,.-]/g,'').replace(',','.'));
+  return isNaN(n) ? 0 : Math.round(n * 100) / 100;
+};
+const ymdToday = (offsetDays = 0) => {
+  const d = new Date();
+  d.setHours(0,0,0,0);
+  d.setDate(d.getDate() + offsetDays);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+};
+const parseAnyDate = str => {
+  if (!str) return null;
+  const s = String(str).trim();
+  const clean = s.split(' - ')[0].split(',')[0].split('T')[0].trim();
+  let m = clean.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return new Date(+m[1], +m[2]-1, +m[3]);
+  m = clean.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+  if (m) {
+    let y = +m[3]; if (y < 100) y += 2000;
+    return new Date(y, +m[2]-1, +m[1]);
+  }
+  return null;
+};
+const toYMD = d => !d || isNaN(d.getTime()) ? '' : `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const ymdToBR = ymd => !ymd ? '' : ymd.split('-').reverse().join('/');
+const sameYMD = (d, ymd) => toYMD(d) === ymd;
+
+function identifyPay(txt) {
+  const n = String(txt||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  if (n.includes('pix')) return 'Pix';
+  if (n.includes('link') || n.includes('online')) return 'Link';
+  if (n.includes('dinheiro')) return 'Dinheiro';
+  if (n.includes('debito')) return 'Débito';
+  if (n.includes('credito') || n.includes('cartao')) return 'Cartão';
+  return txt ? String(txt).split(' ')[0] : 'Outros';
+}
+
+function getPeriodBounds(mode, singleId, startId, endId) {
+  const today = ymdToday(0);
+  if (mode === 'today') return { start: today, end: today, label: 'Hoje' };
+  if (mode === 'yesterday') { const y = ymdToday(-1); return { start: y, end: y, label: 'Ontem' }; }
+  if (mode === 'tomorrow') { const t = ymdToday(1); return { start: t, end: t, label: 'Amanhã' }; }
+  if (mode === 'sunday') {
+    const d = new Date();
+    d.setDate(d.getDate() + (7 - d.getDay()) % 7);
+    const s = toYMD(d);
+    return { start: s, end: s, label: 'Próximo Domingo' };
+  }
+  if (mode === '7days') return { start: ymdToday(-6), end: today, label: 'Últimos 7 dias' };
+  if (mode === 'month') {
+    const d = new Date();
+    const s = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-01`;
+    const e = toYMD(new Date(d.getFullYear(), d.getMonth()+1, 0));
+    return { start: s, end: e, label: 'Este Mês' };
+  }
+  if (mode === 'custom' && singleId) {
+    const v = document.getElementById(singleId).value || today;
+    return { start: v, end: v, label: ymdToBR(v) };
+  }
+  if (mode === 'single' && singleId) {
+    const v = document.getElementById(singleId).value || today;
+    return { start: v, end: v, label: ymdToBR(v) };
+  }
+  if (mode === 'range' && startId && endId) {
+    const s = document.getElementById(startId).value || today;
+    const e = document.getElementById(endId).value || s;
+    return { start: s <= e ? s : e, end: s <= e ? e : s, label: `${ymdToBR(s)} a ${ymdToBR(e)}` };
+  }
+  return { start: '1900-01-01', end: '2999-12-31', label: 'Todo o Período' };
+}
+
+function inRangeYMD(ymd, bounds) {
+  return ymd && ymd >= bounds.start && ymd <= bounds.end;
+}
+
+// ============================================================
+// CARREGAMENTO UNIFICADO DE DADOS
+// ============================================================
+async function loadAllData(manual = false) {
+  const icon = document.getElementById('refreshIcon');
+  icon.classList.add('spin');
+  document.getElementById('lastSyncText').textContent = 'Sincronizando todas as bases...';
+
+  try {
+    const urlCestas = `https://sheets.googleapis.com/v4/spreadsheets/${CFG.SHEET_MAIN_ID}/values/${encodeURIComponent('Respostas ao formulário 2!A:BE')}?majorDimension=ROWS&key=${CFG.GOOGLE_API_KEY}`;
+    const urlPap    = `https://sheets.googleapis.com/v4/spreadsheets/${CFG.SHEET_MAIN_ID}/values/${encodeURIComponent('Vendas!A:M')}?majorDimension=ROWS&key=${CFG.GOOGLE_API_KEY}`;
+    const urlCad    = `https://sheets.googleapis.com/v4/spreadsheets/${CFG.SHEET_BH_ID}/values/${encodeURIComponent('Cadastro!A2:H')}?key=${CFG.GOOGLE_API_KEY}`;
+
+    const [
+      resCestas, resPap, resCad, resBalcao, resMCEmb,
+      resPag, resManual, resCod, resRotas, resRotaItens,
+      resMCPed, resFuncs, resFer
+    ] = await Promise.allSettled([
+      fetch(urlCestas).then(r => r.json()),
+      fetch(urlPap).then(r => r.json()),
+      fetch(urlCad).then(r => r.json()),
+      fetch(`${CFG.BALCAO_URL}?tipo=get_ultimas_vendas_balcao&_=${Date.now()}`).then(r => r.json()),
+      fetch(CFG.MC_EMB_URL).then(r => r.json()),
+      sbPag.from('pagamentos_mundo_carol').select('link_id,pedido_numero,status,metodo_pagamento').order('id',{ascending:false}).limit(1000),
+      sbOp.from('entregas_manuais').select('*').eq('cancelado',false).order('id',{ascending:true}),
+      sbOp.from('pedidos_codigos').select('*').order('id',{ascending:false}).limit(1000),
+      sbOp.from('rotas').select('*').order('data_rota',{ascending:true}).order('numero_rota',{ascending:true}),
+      sbOp.from('rota_itens').select('*').order('ordem',{ascending:true}),
+      sbPag.from('pedidos').select('id_pedido,data_pedido,status,total'),
+      sbPonto.from('funcionarios').select('*').order('nome'),
+      sbPonto.from('feriados').select('*').order('data')
+    ]);
+
+    // 1. Cestas Sheet
+    DB.sheetEntregasRaw = (resCestas.status === 'fulfilled' && resCestas.value?.values?.length > 1)
+      ? resCestas.value.values.slice(1) : [];
+
+    // 2. Pagamentos Pagar.me
+    DB.paymentsByOrder = {}; DB.paymentsByLink = {};
+    if (resPag.status === 'fulfilled' && resPag.value?.data) {
+      resPag.value.data.forEach(p => {
+        if (p.link_id) DB.paymentsByLink[String(p.link_id).trim()] = p;
+        if (p.pedido_numero) {
+          DB.paymentsByOrder[String(p.pedido_numero).trim()] = p;
+          DB.paymentsByOrder[String(p.pedido_numero).trim().replace(/^0+/,'')] = p;
+        }
+      });
+    }
+
+    // 3. Manual Orders, Códigos e Rotas
+    DB.manualOrders = resManual.status === 'fulfilled' ? (resManual.value?.data || []) : [];
+    DB.pedidosCodigos = resCod.status === 'fulfilled' ? (resCod.value?.data || []) : [];
+    DB.rotas = resRotas.status === 'fulfilled' ? (resRotas.value?.data || []) : [];
+    DB.rotaItens = resRotaItens.status === 'fulfilled' ? (resRotaItens.value?.data || []) : [];
+
+    // 4. Montar Eventos + Vendas Cestas Online
+    buildEventsAndCestasSales();
+
+    // 5. Vendas Balcão
+    DB.vendasBalcao = [];
+    if (resBalcao.status === 'fulfilled' && resBalcao.value?.success && Array.isArray(resBalcao.value.vendas)) {
+      resBalcao.value.vendas.forEach(v => {
+        const d = parseAnyDate(v.data_venda || v.data);
+        if (!d) return;
+        const tot = parseNum(v.total);
+        DB.vendasBalcao.push({
+          loja: 'Mundo Carol Cestas', canal: 'Balcão',
+          date: d, ymd: toYMD(d), dateBR: d.toLocaleDateString('pt-BR'),
+          vendedor: 'Balcão', cliente: v.comprador || v.cliente || 'Cliente Balcão',
+          desc: v.produtos || v.descricao || 'Venda Balcão',
+          pagamento: identifyPay(v.pagamento || v.forma_pagamento),
+          valorProd: tot, frete: 0, total: tot
+        });
+      });
+    }
+
+    // 6. Papelaria
+    DB.vendasPapelaria = [];
+    if (resPap.status === 'fulfilled' && resPap.value?.values?.length > 1) {
+      resPap.value.values.slice(1).forEach(r => {
+        const d = parseAnyDate(r[0]);
+        const seller = String(r[1] || 'Não informado').trim();
+        if (!d || seller.toLowerCase() === 'danielle') return;
+        const tot = parseNum(r[8]);
+        DB.vendasPapelaria.push({
+          loja: 'Papelaria', canal: 'Loja Física',
+          date: d, ymd: toYMD(d), dateBR: d.toLocaleDateString('pt-BR'),
+          vendedor: seller,
+          dinheiro: parseNum(r[2]), debito: parseNum(r[3]),
+          credito: parseNum(r[4]), creditoParc: parseNum(r[5]), pix: parseNum(r[6]),
+          total: tot, frete: 0, valorProd: tot
+        });
+      });
+    }
+
+    // 7. MC Embalagens (Apps Script + Supabase pedidos)
+    DB.vendasMC = [];
+    if (resMCEmb.status === 'fulfilled' && Array.isArray(resMCEmb.value?.pedidos)) {
+      resMCEmb.value.pedidos.forEach(p => {
+        const d = parseAnyDate(p.data_pedido) || new Date();
+        const tot = parseNum(p.total);
+        const obs = String(p.observacoes || '');
+        let frete = 0;
+        const fm1 = obs.match(/Frete:\s*([^(]+?)\s*\(R\$\s*([\d,.]+)\)/i);
+        const fm2 = obs.match(/Frete:\s*R\$\s*([\d,.]+)/i);
+        if (fm1) frete = parseNum(fm1[2]);
+        else if (fm2) frete = parseNum(fm2[1]);
+        DB.vendasMC.push({
+          id: p.id_pedido || p.id || '',
+          loja: 'MC Embalagens', canal: 'Online',
+          date: d, ymd: toYMD(d), dateBR: d.toLocaleDateString('pt-BR'),
+          cliente: p.cliente_nome || 'Não informado',
+          telefone: p.cliente_telefone || '',
+          itens: p.itens || '',
+          status: p.status || 'Pendente',
+          pagamento: identifyPay(obs),
+          observacoes: obs,
+          valorProd: Math.max(0, tot - frete), frete, total: tot
+        });
+      });
+    }
+    DB.mcPedidosSupa = resMCPed.status === 'fulfilled' ? (resMCPed.value?.data || []) : [];
+
+    // 8. Ponto & Cadastro
+    DB.funcionarios = resFuncs.status === 'fulfilled' ? (resFuncs.value?.data || []).filter(f => f.ativo !== false) : [];
+    DB.feriados = resFer.status === 'fulfilled' ? (resFer.value?.data || []) : [];
+    DB.cadastroSheet = resCad.status === 'fulfilled' ? (resCad.value?.values || []) : [];
+
+    // Limpa caches mensais para recarregar
+    DB.registrosPontoCache = {};
+    DB.logsGestorCache = {};
+    await preloadPontoMesAtual();
+
+    // Atualiza UI
+    updateHomeKPIsAndBadges();
+    renderCurrentView();
+    checkLateOrders();
+
+    const now = new Date();
+    document.getElementById('lastSyncText').textContent = `Atualizado às ${now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`;
+    document.getElementById('homeDateLabel').textContent = now.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
+  } catch (err) {
+    console.error(err);
+    document.getElementById('lastSyncText').textContent = 'Erro parcial na sincronização';
+  } finally {
+    icon.classList.remove('spin');
+  }
+}
+
+// ============================================================
+// CONSTRUÇÃO DOS EVENTOS DE ENTREGA E VENDAS CESTAS
+// ============================================================
+function getOrderNum(row) {
+  const ba = String(row[52]||'').trim();
+  if (ba) return /^\d{1,3}$/.test(ba) ? ba.padStart(4,'0') : ba;
+  return '';
+}
+function isOutraCidadeRow(row) {
+  const bd = String(row[55]||'');
+  return bd.includes('OUTRA CIDADE:') || bd.includes('CEP:') || bd.includes('Frete:') || bd.includes('Prazo:');
+}
+function isRetiradaRow(row) {
+  return !String(row[10]||'').trim() && !String(row[12]||'').trim() && !String(row[13]||'').trim();
+}
+function extractStartTime(t) {
+  const m = String(t||'').match(/(\d{1,2}):(\d{2})/);
+  return m ? m[1].padStart(2,'0')+':'+m[2].padStart(2,'0') : '99:99';
+}
+
+function buildEventsAndCestasSales() {
+  DB.vendasCestasOnline = [];
+  const sheetEvents = [];
+
+  DB.sheetEntregasRaw.forEach((row, idx) => {
+    if (!row.some(c => String(c||'').trim() !== '')) return;
+    const rowNum = idx + 2;
+    const uid = 'sheets_' + rowNum;
+    const saleDate = parseAnyDate(row[0]);
+    const valProd = parseNum(row[4]);
+    const frete   = parseNum(row[5]);
+    const seller  = String(row[6]||'Não informado').trim();
+
+    if (saleDate && seller.toLowerCase() !== 'cancelado') {
+      DB.vendasCestasOnline.push({
+        loja: 'Mundo Carol Cestas', canal: 'Online',
+        date: saleDate, ymd: toYMD(saleDate), dateBR: saleDate.toLocaleDateString('pt-BR'),
+        vendedor: seller, cliente: row[1] || 'Não informado',
+        desc: row[3] || '', pagamento: identifyPay(row[32]),
+        orderNum: getOrderNum(row), valorProd: valProd, frete, total: valProd + frete
+      });
+    }
+
+    const delivDate = parseAnyDate(row[15]);
+    sheetEvents.push({
+      uid, source: 'sheets', rowNumber: rowNum, data: row,
+      deliveryDate: delivDate, deliveryYMD: toYMD(delivDate),
+      startTime: extractStartTime(row[16] || row[43]),
+      timeText: String(row[16] || row[43] || 'Sem horário').trim(),
+      isOutraCidade: isOutraCidadeRow(row),
+      isRetirada: isRetiradaRow(row),
+      isPrinted: String(row[19]||'').trim() !== '',
+      montador: String(row[20]||'').trim(),
+      orderNum: getOrderNum(row)
+    });
+  });
+
+  const manualEvents = DB.manualOrders.map(m => {
+    const row = new Array(57).fill('');
+    row[0] = m.codigo_a || '';
+    row[1] = m.cliente_nome || '';
+    row[2] = m.cliente_telefone || '';
+    row[3] = m.produto_descricao || '';
+    row[4] = m.receber_local ? String(m.receber_valor || m.valor_produto || 0) : '0';
+    row[5] = '0';
+    row[6] = m.vendedor || 'Entrega Manual';
+    row[7] = m.entregador || '';
+    row[8] = m.recebedor_nome || m.cliente_nome || '';
+    row[9] = m.recebedor_telefone || '';
+    row[10] = m.endereco || '';
+    row[11] = m.numero_complemento || '';
+    row[12] = m.bairro || '';
+    row[13] = m.cidade ? (m.uf ? `${m.cidade}/${m.uf}` : m.cidade) : '';
+    row[14] = m.referencia || '';
+    row[15] = m.data_entrega || '';
+    row[16] = m.horario_entrega || '';
+    row[32] = m.receber_local ? `COBRAR ${m.receber_forma || 'LOCAL'}` : 'SEM COBRANÇA';
+    row[52] = m.numero_pedido || `M${m.id}`;
+    const delivDate = parseAnyDate(m.data_entrega);
+    return {
+      uid: 'manual_' + m.id, source: 'manual', manualId: m.id, manualMeta: m,
+      rowNumber: 'M' + m.id, data: row,
+      deliveryDate: delivDate, deliveryYMD: toYMD(delivDate),
+      startTime: extractStartTime(m.horario_entrega),
+      timeText: m.horario_entrega || 'Sem horário',
+      isOutraCidade: false, isRetirada: false,
+      isPrinted: true, montador: m.montador || '',
+      orderNum: m.numero_pedido || `M${m.id}`
+    };
+  });
+
+  DB.allEvents = [...sheetEvents, ...manualEvents];
+
+  // Mapear rotas nos cards
+  DB.routeInfoByUid = {};
+  const rotasById = {};
+  DB.rotas.forEach(r => rotasById[r.id] = r);
+  const usedSheets = new Set();
+
+  DB.rotaItens.forEach(it => {
+    const rota = rotasById[it.rota_id];
+    if (!rota || it.tipo !== 'entrega') return;
+    if (it.origem === 'manual' && it.manual_id) {
+      DB.routeInfoByUid['manual_' + it.manual_id] = { rota, item: it };
+    } else if (it.origem === 'sheets') {
+      const m = sheetEvents.find(ev => {
+        if (usedSheets.has(ev.uid)) return false;
+        const n1 = String(ev.data[1]||'').trim().toLowerCase();
+        const n2 = String(it.cliente_nome||'').trim().toLowerCase();
+        if (!n1 || n1 !== n2) return false;
+        if (it.data_entrega && ev.deliveryYMD !== toYMD(parseAnyDate(it.data_entrega))) return false;
+        return true;
+      });
+      if (m) {
+        usedSheets.add(m.uid);
+        DB.routeInfoByUid[m.uid] = { rota, item: it };
+      }
+    }
+  });
+
+  // Detector de duplicados
+  const dupMap = new Map();
+  DB.allEvents.forEach(ev => {
+    ev.isDuplicate = false;
+    const r = ev.data;
+    const key = `${r[1]||''}|${r[2]||''}|${r[10]||''}|${r[15]||''}|${r[16]||''}|${r[3]||''}`;
+    if (!dupMap.has(key)) dupMap.set(key, []);
+    dupMap.get(key).push(ev);
+  });
+  dupMap.forEach(list => { if (list.length > 1) list.forEach(e => e.isDuplicate = true); });
+}
+
+function getEventDeliveryState(ev) {
+  const ri = DB.routeInfoByUid[ev.uid];
+  const colH = String(ev.data[7]||'').trim();
+  if (ri) {
+    const done = ri.item.status === 'concluido' || ri.item.status === 'problema' || colH.includes(' - ');
+    return { inRoute: !done, isDelivered: done, driver: ri.rota.entregador, rotaNum: ri.rota.numero_rota, ordem: ri.item.ordem, routeInfo: ri };
+  }
+  const hasH = colH !== '';
+  const doneH = hasH && (colH.includes(' - ') || !colH.includes('[R'));
+  return { inRoute: hasH && !doneH, isDelivered: doneH, driver: colH, rotaNum: null, ordem: null, routeInfo: null };
+}
+
+function isEventLate(ev) {
+  const st = getEventDeliveryState(ev);
+  if (st.isDelivered || st.inRoute || ev.deliveryYMD !== ymdToday(0)) return false;
+  if (ev.startTime === '99:99') return false;
+  const now = new Date();
+  const nowMin = now.getHours()*60 + now.getMinutes();
+  const [h, m] = ev.startTime.split(':').map(Number);
+  return nowMin >= (h*60 + m);
+}
+
+// ============================================================
+// KPIs E ALERTA SONORO
+// ============================================================
+function getMCStats() {
+  const today = ymdToday(0);
+  let hoje = 0, pendentes = 0;
+  if (DB.mcPedidosSupa.length > 0) {
+    DB.mcPedidosSupa.forEach(p => {
+      if (p.status === 'Cancelado') return;
+      if (parseNum(p.total) <= 0) return;
+      if (p.status === 'Pendente' || p.status === 'Pago' || !p.status) pendentes++;
+      const d = parseAnyDate(p.data_pedido);
+      if (d && toYMD(d) === today) hoje++;
+    });
+  } else {
+    DB.vendasMC.forEach(p => {
+      if (String(p.status).toLowerCase() === 'cancelado') return;
+      if (p.total <= 0) return;
+      if (!p.status || p.status === 'Pendente' || p.status === 'Pago') pendentes++;
+      if (p.ymd === today) hoje++;
+    });
+  }
+  return { hoje, pendentes };
+}
+
+function updateHomeKPIsAndBadges() {
+  const today = ymdToday(0);
+  const todayBR = ymdToBR(today);
+
+  // Entregas de hoje
+  const agHoje = DB.allEvents.filter(ev => ev.deliveryYMD === today);
+  const agLate = agHoje.filter(isEventLate);
+  const agPending = agHoje.filter(ev => !getEventDeliveryState(ev).isDelivered);
+  document.getElementById('kpiEntregasVal').textContent = agHoje.length;
+  document.getElementById('kpiEntregasSub').textContent = agLate.length > 0 ? `⚠️ ${agLate.length} atrasados · ${agPending.length} pend.` : `${agPending.length} pendentes`;
+  document.getElementById('badgeAgenda').textContent = agHoje.length;
+  document.getElementById('metaAgenda').textContent = agLate.length > 0 ? `${agLate.length} atrasado(s)` : `${agPending.length} pendentes`;
+
+  // Outra Cidade pendentes
+  const envPend = DB.allEvents.filter(ev => ev.isOutraCidade && !getEventDeliveryState(ev).isDelivered);
+  document.getElementById('badgeEnvios').textContent = envPend.length;
+
+  // Rotas de hoje
+  const rotasHoje = DB.rotas.filter(r => r.data_rota === todayBR);
+  const rotaIds = new Set(rotasHoje.map(r => r.id));
+  const itensHoje = DB.rotaItens.filter(it => rotaIds.has(it.rota_id));
+  const concHoje = itensHoje.filter(it => it.status === 'concluido' || it.status === 'problema').length;
+  document.getElementById('kpiRotasVal').textContent = rotasHoje.length;
+  document.getElementById('kpiRotasSub').textContent = `${concHoje}/${itensHoje.length} pontos concluídos`;
+  document.getElementById('badgeRotas').textContent = rotasHoje.length;
+  document.getElementById('metaRotas').textContent = rotasHoje.length ? `${concHoje}/${itensHoje.length} feitas` : 'Nenhuma hoje';
+
+  // Vendas Hoje
+  const cToday = [...DB.vendasCestasOnline, ...DB.vendasBalcao].filter(v => v.ymd === today);
+  const pToday = DB.vendasPapelaria.filter(v => v.ymd === today);
+  const mcToday = DB.vendasMC.filter(v => v.ymd === today && String(v.status).toLowerCase() !== 'cancelado');
+
+  const totCestas = cToday.reduce((s,v) => s + v.total, 0);
+  const totPap    = pToday.reduce((s,v) => s + v.total, 0);
+  const totMC     = mcToday.reduce((s,v) => s + v.total, 0);
+  const totAll    = totCestas + totPap + totMC;
+
+  document.getElementById('kpiVendasVal').textContent = fmtBRL(totAll);
+  document.getElementById('kpiVendasSub').textContent = `Cestas ${fmtBRL(totCestas)} · Pap ${fmtBRL(totPap)}`;
+  document.getElementById('metaVendasGeral').textContent = fmtBRL(totAll);
+  document.getElementById('metaCestas').textContent = fmtBRL(totCestas);
+  document.getElementById('metaPapelaria').textContent = fmtBRL(totPap);
+
+  // MC Embalagens
+  const mcSt = getMCStats();
+  document.getElementById('kpiMCVal').textContent = `${mcSt.hoje} hoje`;
+  document.getElementById('kpiMCSub').textContent = `${mcSt.pendentes} pendentes separação`;
+  document.getElementById('badgeMCPend').textContent = mcSt.pendentes;
+  document.getElementById('badgeMCPend').className = 'tile-badge ' + (mcSt.pendentes === 0 ? 'green' : '');
+  document.getElementById('metaMC').textContent = fmtBRL(totMC);
+
+  // Ponto hoje
+  const pontoIncomp = getPontoHojeIncompletos().length;
+  document.getElementById('badgePonto').textContent = pontoIncomp;
+  document.getElementById('badgePonto').className = 'tile-badge ' + (pontoIncomp === 0 ? 'green' : 'amber');
+
+  // Alertas Totais
+  const totalAlertas = countAllAlerts();
+  document.getElementById('badgeAlertas').textContent = totalAlertas;
+  document.getElementById('badgeAlertas').className = 'tile-badge ' + (totalAlertas === 0 ? 'green' : '');
+}
+
+function checkLateOrders() {
+  const late = DB.allEvents.filter(isEventLate);
+  const banner = document.getElementById('lateBanner');
+  document.getElementById('lateBannerCount').textContent = late.length;
+  if (late.length > 0) {
+    banner.classList.add('show');
+    if (!UI.alertaSilenciado) startBeep();
+  } else {
+    banner.classList.remove('show');
+    stopBeep();
+  }
+}
+function toggleMuteAlert() {
+  UI.alertaSilenciado = !UI.alertaSilenciado;
+  const icon = document.getElementById('muteIcon');
+  if (UI.alertaSilenciado) {
+    icon.className = 'fas fa-volume-mute';
+    stopBeep();
+  } else {
+    icon.className = 'fas fa-volume-up';
+    if (DB.allEvents.some(isEventLate)) startBeep();
+  }
+}
+function startBeep() {
+  if (UI.soundInterval || UI.alertaSilenciado) return;
+  try { if (!UI.audioCtx) UI.audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){return}
+  const beep = () => {
+    try {
+      if (UI.audioCtx.state !== 'running') UI.audioCtx.resume();
+      const osc = UI.audioCtx.createOscillator(), g = UI.audioCtx.createGain();
+      osc.connect(g); g.connect(UI.audioCtx.destination);
+      osc.frequency.setValueAtTime(920, UI.audioCtx.currentTime);
+      g.gain.setValueAtTime(0.15, UI.audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.01, UI.audioCtx.currentTime + 0.25);
+      osc.start(); osc.stop(UI.audioCtx.currentTime + 0.25);
+    } catch(e){}
+  };
+  UI.soundInterval = setInterval(beep, 2500);
+}
+function stopBeep() { if (UI.soundInterval) { clearInterval(UI.soundInterval); UI.soundInterval = null; } }
+
+// ============================================================
+// NAVEGAÇÃO ENTRE TELAS
+// ============================================================
+function openView(name, opts = {}) {
+  const titles = {
+    home: 'Mundo Carol • Visão Geral',
+    agenda: '📅 Agenda de Entregas',
+    envios: '📦 Envios Outra Cidade',
+    rotas: '🚚 Rotas dos Entregadores',
+    vendas_geral: '💰 Vendas — Todas as Lojas',
+    vendas_cestas: '🧺 Vendas — Mundo Carol Cestas',
+    vendas_mc: '📦 Vendas — MC Embalagens',
+    vendas_papelaria: '📄 Vendas — Papelaria',
+    km_saldo: '🏍️ KM & Saldo dos Motoqueiros',
+    avaliacoes: '⭐ Avaliações Google',
+    ponto: '⏰ Cartão de Ponto',
+    banco_horas: '🏦 Banco de Horas & Folgas',
+    alertas: '🔔 Central de Alertas'
+  };
+
+  document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+  const targetSection = name.startsWith('vendas_') ? 'view-vendas' : 'view-' + name;
+  document.getElementById(targetSection).classList.add('active');
+  document.getElementById('topTitle').textContent = titles[name] || 'Mundo Carol';
+  document.getElementById('btnBack').classList.toggle('show', name !== 'home');
+  UI.currentView = name;
+
+  if (name === 'agenda' && opts.status) {
+    UI.agendaStatus = opts.status;
+    document.querySelectorAll('[data-ag-st]').forEach(c => c.classList.toggle('active', c.dataset.agSt === opts.status));
+  }
+  if (name.startsWith('vendas_')) {
+    UI.vendasScope = name.replace('vendas_', '');
+  }
+  renderCurrentView();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function goHome() { openView('home'); }
+
+function renderCurrentView() {
+  const v = UI.currentView;
+  if (v === 'agenda') renderAgenda();
+  else if (v === 'envios') renderEnvios();
+  else if (v === 'rotas') renderRotasView();
+  else if (v.startsWith('vendas_')) renderVendasView();
+  else if (v === 'km_saldo') renderKmSaldo();
+  else if (v === 'avaliacoes') renderAvaliacoes();
+  else if (v === 'ponto') renderPontoView();
+  else if (v === 'banco_horas') renderBancoHorasView();
+  else if (v === 'alertas') renderAlertasView();
+}
+
+// ============================================================
+// 1. AGENDA DE ENTREGAS
+// ============================================================
+function setAgendaDate(mode, btn) {
+  UI.agendaDateMode = mode;
+  if (btn) {
+    document.querySelectorAll('[data-ag-date]').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  renderAgenda();
+}
+function setAgendaStatus(st, btn) {
+  UI.agendaStatus = st;
+  document.querySelectorAll('[data-ag-st]').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderAgenda();
+}
+function renderAgenda() {
+  const bounds = getPeriodBounds(UI.agendaDateMode, 'agDatePick', 'agDateStart', 'agDateEnd');
+  const q = (document.getElementById('agSearch').value || '').trim().toLowerCase();
+
+  let list = DB.allEvents.filter(ev => {
+    if (!inRangeYMD(ev.deliveryYMD, bounds)) return false;
+    const st = getEventDeliveryState(ev);
+    const late = isEventLate(ev);
+
+    if (UI.agendaStatus === 'SEM_IMPRIMIR' && (ev.isPrinted || ev.source === 'manual')) return false;
+    if (UI.agendaStatus === 'ATRASADO' && !late) return false;
+    if (UI.agendaStatus === 'EM_ROTA' && !st.inRoute) return false;
+    if (UI.agendaStatus === 'ENTREGUE' && !st.isDelivered) return false;
+    if (UI.agendaStatus === 'RETIRADA' && !ev.isRetirada) return false;
+
+    if (q) {
+      const r = ev.data;
+      const hay = [r[1],r[2],r[3],r[6],r[8],r[10],r[12],r[13],ev.orderNum,ev.timeText].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  list.sort((a,b) => {
+    const sa = getEventDeliveryState(a).isDelivered ? 1 : 0;
+    const sb = getEventDeliveryState(b).isDelivered ? 1 : 0;
+    if (sa !== sb) return sa - sb;
+    if (a.deliveryYMD !== b.deliveryYMD) return a.deliveryYMD.localeCompare(b.deliveryYMD);
+    return a.startTime.localeCompare(b.startTime);
+  });
+
+  document.getElementById('agendaCountLabel').textContent = `${bounds.label} • ${list.length} pedido(s)`;
+  const el = document.getElementById('agendaList');
+  if (!list.length) {
+    el.innerHTML = `<div class="empty" style="grid-column:1/-1">📭 Nenhuma entrega encontrada para <strong>${esc(bounds.label)}</strong>.</div>`;
+    return;
+  }
+  el.innerHTML = list.map(renderOrderCardHTML).join('');
+}
+
+function renderOrderCardHTML(ev) {
+  const r = ev.data;
+  const st = getEventDeliveryState(ev);
+  const late = isEventLate(ev);
+  const total = parseNum(r[4]) + parseNum(r[5]);
+  const pag = DB.paymentsByOrder[ev.orderNum] || DB.paymentsByOrder[ev.orderNum.replace(/^0+/,'')];
+  const isPago = pag && String(pag.status||'').toLowerCase() === 'pago';
+  const isAnon = String(r[48]||'').toUpperCase().includes('ANONIM');
+
+  let cls = 'card ';
+  if (st.isDelivered) cls += 'status-done';
+  else if (st.inRoute) cls += 'status-route';
+  else if (ev.source === 'manual') cls += 'status-manual';
+  else if (ev.isOutraCidade) cls += 'status-city';
+  else if (ev.montador) cls += 'status-mounted';
+  else if (!ev.isPrinted) cls += 'status-unprinted';
+
+  const end = ev.isRetirada ? '<span style="color:var(--danger);font-weight:700;">RETIRADA NA LOJA</span>'
+    : `${esc(r[10]||'')}${r[11]?', '+esc(r[11]):''}${r[12]?' - '+esc(r[12]):''}`;
+
+  return `<div class="${cls}">
+    <div class="card-top">
+      <div style="font-weight:800;font-size:13px;color:var(--dark);">
+        ${esc(ymdToBR(ev.deliveryYMD))} · ${esc(ev.timeText)}
+      </div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;">
+        ${late ? '<span class="badge b-red">ATRASADO</span>' : ''}
+        ${ev.isDuplicate ? '<span class="badge b-red">DUPLICADO</span>' : ''}
+        ${isPago ? '<span class="badge b-green">✅ PAGO</span>' : ''}
+        ${ev.isOutraCidade ? '<span class="badge b-amber">OUTRA CIDADE</span>' : ''}
+        ${isAnon ? '<span class="badge b-red">ANÔNIMO</span>' : ''}
+        ${ev.source==='manual' ? '<span class="badge b-amber">MANUAL</span>' : ''}
+      </div>
+    </div>
+    <div style="font-weight:700;font-size:14px;margin-bottom:2px;">${esc(r[1]||'Cliente não informado')}</div>
+    <div style="font-size:13px;font-weight:700;color:#15803d;margin-bottom:4px;">${esc(r[3]||'')}</div>
+    <div style="font-size:12px;color:#475569;margin-bottom:8px;">${end}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;padding-top:8px;border-top:1px solid rgba(0,0,0,0.08);flex-wrap:wrap;gap:6px;">
+      <div>
+        <strong style="color:#15803d;">${fmtBRL(total)}</strong>
+        <span class="badge b-gray" style="margin-left:4px;">${esc(identifyPay(r[32]))}</span>
+      </div>
+      <div style="font-size:11px;font-weight:700;">
+        ${st.isDelivered ? `<span class="badge b-gray">✓ ${esc(st.driver)}</span>`
+          : st.inRoute ? `<span class="badge b-blue">🚚 ${esc(st.driver)}${st.rotaNum?' R'+st.rotaNum:''}</span>`
+          : ev.montador ? `<span class="badge b-green">👷 ${esc(ev.montador)}</span>`
+          : `<span class="badge b-amber">Pendente</span>`}
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+      <span style="font-size:11px;color:var(--muted);">Vend: <strong>${esc(r[6]||'—')}</strong> ${ev.orderNum ? '· #'+esc(ev.orderNum) : ''}</span>
+      <button class="btn-outline" style="padding:5px 10px;font-size:11px;" onclick="openOrderModal('${esc(ev.uid)}')">Ver detalhes</button>
+    </div>
+  </div>`;
+}
+
+function openOrderModal(uid) {
+  const ev = DB.allEvents.find(e => e.uid === uid);
+  if (!ev) return;
+  const r = ev.data;
+  const st = getEventDeliveryState(ev);
+  const fields = [
+    ['Pedido / Linha', `${ev.orderNum ? '#'+ev.orderNum+' · ' : ''}Registro ${ev.rowNumber}`],
+    ['Data / Horário Entrega', `${r[15]||''} — ${ev.timeText}`],
+    ['Comprador', `${r[1]||''} (${r[2]||''})`],
+    ['Quem Recebe', `${r[8]||''} (${r[9]||''})`],
+    ['Produto', r[3]||''],
+    ['Valores', `Produto: ${fmtBRL(parseNum(r[4]))} | Frete: ${fmtBRL(parseNum(r[5]))} | Total: ${fmtBRL(parseNum(r[4])+parseNum(r[5]))}`],
+    ['Pagamento', r[32]||'Não informado'],
+    ['Vendedor', r[6]||''],
+    ['Endereço', ev.isRetirada ? 'RETIRADA NA LOJA' : `${r[10]||''} ${r[11]||''} - ${r[12]||''} - ${r[13]||''}`],
+    ['Referência', r[14]||''],
+    ['Impressão / Conferente', r[19] || 'Ainda não impresso'],
+    ['Montador', r[20] || 'Pendente'],
+    ['Entregador / Rota', st.routeInfo ? `${st.driver} (Rota ${st.rotaNum} #${st.ordem}) - Status: ${st.routeInfo.item.status}` : (r[7] || 'Pendente')],
+    ['Mensagem Cartão', r[18]||''],
+    ['Itens', r[21]||''],
+    ['Outra Cidade (BD)', r[55]||'']
+  ].filter(f => String(f[1]).trim() !== '');
+
+  let fotosHtml = '';
+  if (st.routeInfo && Array.isArray(st.routeInfo.item.fotos_json) && st.routeInfo.item.fotos_json.length) {
+    fotosHtml = `<div class="detail-item"><div class="k">Fotos da Entrega</div><div class="v">${st.routeInfo.item.fotos_json.map((u,i)=>`<a href="${esc(u)}" target="_blank" style="margin-right:10px;color:var(--primary);font-weight:700;">📷 Foto ${i+1}</a>`).join('')}</div></div>`;
+  }
+
+  document.getElementById('detailModalTitle').textContent = `Detalhes da Entrega (${ev.orderNum ? '#'+ev.orderNum : ev.rowNumber})`;
+  document.getElementById('detailModalBody').innerHTML = fields.map(([k,v]) =>
+    `<div class="detail-item"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`
+  ).join('') + fotosHtml;
+  document.getElementById('detailModal').classList.add('show');
+}
+function closeDetailModal() { document.getElementById('detailModal').classList.remove('show'); }
+
+// ============================================================
+// 2. ENVIOS (OUTRA CIDADE)
+// ============================================================
+function renderEnvios(mode = 'PENDENTE', btn = null) {
+  if (btn) {
+    btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const list = DB.allEvents.filter(ev => {
+    if (!ev.isOutraCidade) return false;
+    const done = getEventDeliveryState(ev).isDelivered;
+    if (mode === 'PENDENTE') return !done;
+    if (mode === 'ENTREGUE') return done;
+    return true;
+  });
+  const el = document.getElementById('enviosList');
+  el.innerHTML = list.length ? list.map(renderOrderCardHTML).join('') : '<div class="empty" style="grid-column:1/-1">📦 Nenhum envio nesta categoria.</div>';
+}
+
+// ============================================================
+// 3. ROTAS DOS ENTREGADORES
+// ============================================================
+function setRotasFilter(mode, btn) {
+  UI.rotasFilterMode = mode;
+  if (btn) {
+    btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  renderRotasView();
+}
+
+function populateDriverSelects() {
+  const drivers = new Set();
+  DB.rotas.forEach(r => { if (r.entregador) drivers.add(r.entregador); });
+  DB.cadastroSheet.forEach(r => {
+    if (String(r[2]||'').toLowerCase() === 'motoqueiro' && String(r[4]||'').toLowerCase() === 'ativo') {
+      drivers.add(String(r[1]||'').trim());
+    }
+  });
+  const opts = '<option value="TODOS">Todos Entregadores</option>' +
+    Array.from(drivers).sort().map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+  ['rotasDriverPick','kmDriverFilter'].forEach(id => {
+    const el = document.getElementById(id);
+    const cur = el.value;
+    el.innerHTML = opts;
+    if (cur) el.value = cur;
+  });
+}
+
+function renderRotasView() {
+  populateDriverSelects();
+  const bounds = getPeriodBounds(UI.rotasFilterMode, 'rotasDatePick');
+  const driverFilter = document.getElementById('rotasDriverPick').value;
+
+  const filtered = DB.rotas.filter(r => {
+    const ymd = toYMD(parseAnyDate(r.data_rota));
+    if (!inRangeYMD(ymd, bounds)) return false;
+    if (driverFilter !== 'TODOS' && r.entregador !== driverFilter) return false;
+    return true;
+  }).sort((a,b) => {
+    const ya = toYMD(parseAnyDate(a.data_rota)), yb = toYMD(parseAnyDate(b.data_rota));
+    if (ya !== yb) return yb.localeCompare(ya);
+    const cmp = String(a.entregador||'').localeCompare(String(b.entregador||''));
+    return cmp !== 0 ? cmp : (a.numero_rota - b.numero_rota);
+  });
+
+  document.getElementById('rotasHeaderCount').textContent = `${bounds.label} • ${filtered.length} rota(s)`;
+  const el = document.getElementById('rotasContent');
+  if (!filtered.length) {
+    el.innerHTML = `<div class="empty">🚚 Nenhuma rota encontrada em <strong>${esc(bounds.label)}</strong>.</div>`;
+    return;
+  }
+
+  el.innerHTML = filtered.map(rota => {
+    const itens = DB.rotaItens.filter(it => it.rota_id === rota.id).sort((a,b) => a.ordem - b.ordem);
+    const conc = itens.filter(it => it.status === 'concluido' || it.status === 'problema').length;
+    const pct = itens.length ? Math.round((conc / itens.length) * 100) : 0;
+
+    return `<div class="card" style="margin-bottom:12px;">
+      <div class="card-top">
+        <div>
+          <span style="font-size:15px;font-weight:800;color:var(--dark);">🚚 ${esc(rota.entregador)} — ${rota.numero_rota}ª Rota</span>
+          <span class="badge b-gray" style="margin-left:6px;">${esc(rota.data_rota)}</span>
+        </div>
+        <span class="badge ${pct===100?'b-green':'b-blue'}">${conc}/${itens.length} concluídas (${pct}%)</span>
+      </div>
+      ${rota.observacoes ? `<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">📝 Obs: ${esc(rota.observacoes)}</div>` : ''}
+      <div class="bar-bg" style="margin-bottom:10px;"><div class="bar-fill" style="width:${pct}%;background:${pct===100?'var(--success)':'var(--primary)'};"></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        ${itens.map(it => {
+          const isP = it.tipo === 'parada';
+          const stBadge = it.status === 'concluido'
+            ? `<span class="badge b-green">✅ ${esc(it.recebedor||'Entregue')} ${esc(it.hora_conclusao||'')}</span>`
+            : it.status === 'problema'
+              ? `<span class="badge b-red">⚠️ ${esc(it.problema||'Problema')} ${esc(it.hora_conclusao||'')}</span>`
+              : `<span class="badge b-amber">⏳ Pendente</span>`;
+          const fotos = Array.isArray(it.fotos_json) && it.fotos_json.length
+            ? it.fotos_json.map((u,i)=>`<a href="${esc(u)}" target="_blank" style="font-size:11px;color:var(--primary);font-weight:700;margin-left:6px;">📷 Foto ${i+1}</a>`).join('')
+            : '';
+          return `<div style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:${isP?'#fffbeb':'#f8fafc'};display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:200px;">
+              <div style="font-weight:700;font-size:12.5px;">#${String(it.ordem).padStart(2,'0')} ${isP ? '📍 PARADA: '+esc(it.parada_titulo) : esc(it.cliente_nome||'')}</div>
+              <div style="font-size:11.5px;color:#475569;">${esc(it.endereco||'')}</div>
+              <div style="font-size:11.5px;color:#0f172a;margin-top:2px;">${isP ? esc(it.parada_descricao) : esc(it.produto||'')}</div>
+            </div>
+            <div style="text-align:right;">${stBadge}<div>${fotos}</div></div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// 4, 5, 6, 7. VENDAS (TODAS / CESTAS / MC EMBALAGENS / PAPELARIA)
+// ============================================================
+function switchVendasScope(scope) {
+  UI.vendasScope = scope;
+  const titles = {
+    geral: '💰 Vendas — Todas as Lojas',
+    cestas: '🧺 Vendas — Mundo Carol Cestas',
+    mc: '📦 Vendas — MC Embalagens',
+    papelaria: '📄 Vendas — Papelaria'
+  };
+  document.getElementById('topTitle').textContent = titles[scope];
+  document.getElementById('vendasPanelTitle').textContent = titles[scope];
+  renderVendasView();
+}
+
+function setVendasPeriod(mode, btn) {
+  UI.vendasPeriod = mode;
+  if (btn) {
+    document.querySelectorAll('[data-vp]').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  renderVendasView();
+}
+
+function renderVendasView() {
+  ['geral','cestas','mc','papelaria'].forEach(s => {
+    document.getElementById('vTab-' + s).classList.toggle('active', UI.vendasScope === s);
+  });
+
+  const bounds = getPeriodBounds(UI.vendasPeriod, 'vDateSingle', 'vDateStart', 'vDateEnd');
+  const q = (document.getElementById('vSearch').value || '').trim().toLowerCase();
+  const mcStFilter = document.getElementById('vMCStatusFilter').value;
+
+  document.getElementById('vendasExtraFilterRow').style.display = UI.vendasScope === 'geral' ? 'none' : 'flex';
+  document.getElementById('vMCStatusFilter').style.display = UI.vendasScope === 'mc' ? 'inline-block' : 'none';
+
+  // Filtrar cada loja
+  const cOnline = DB.vendasCestasOnline.filter(v => inRangeYMD(v.ymd, bounds));
+  const cBalcao = DB.vendasBalcao.filter(v => inRangeYMD(v.ymd, bounds));
+  const papList = DB.vendasPapelaria.filter(v => inRangeYMD(v.ymd, bounds));
+  const mcValid = DB.vendasMC.filter(v => inRangeYMD(v.ymd, bounds) && String(v.status).toLowerCase() !== 'cancelado');
+
+  const statsEl = document.getElementById('vendasStats');
+  const bodyEl = document.getElementById('vendasBody');
+
+  if (UI.vendasScope === 'geral') {
+    const sum = (arr, k) => arr.reduce((s,v) => s + (v[k]||0), 0);
+    const cestasProd = sum(cOnline,'valorProd') + sum(cBalcao,'total');
+    const cestasFrete = sum(cOnline,'frete');
+    const cestasTot = cestasProd + cestasFrete;
+
+    const mcProd = sum(mcValid,'valorProd');
+    const mcFrete = sum(mcValid,'frete');
+    const mcTot = mcProd + mcFrete;
+
+    const papTot = sum(papList,'total');
+
+    const totalGeral = cestasTot + mcTot + papTot;
+    const vendasSemFrete = cestasProd + mcProd + papTot;
+    const fretesTot = cestasFrete + mcFrete;
+
+    statsEl.innerHTML = `
+      <div class="stat-box dark"><div class="lbl">Total Geral (${esc(bounds.label)})</div><div class="val" style="color:#4ade80;">${fmtBRL(totalGeral)}</div><div class="sub">Soma das 3 lojas</div></div>
+      <div class="stat-box"><div class="lbl">Vendas Produtos</div><div class="val" style="color:var(--success)">${fmtBRL(vendasSemFrete)}</div><div class="sub">Online + Balcão + Física</div></div>
+      <div class="stat-box"><div class="lbl">Fretes Totais</div><div class="val" style="color:var(--warning)">${fmtBRL(fretesTot)}</div><div class="sub">Cestas + MC Embalagens</div></div>
+    `;
+
+    const lojas = [
+      { id:'cestas', nome:'🧺 Mundo Carol Cestas + Balcão', tot:cestasTot, sub:`Online: ${fmtBRL(sum(cOnline,'valorProd'))} · Balcão: ${fmtBRL(sum(cBalcao,'total'))} · Frete: ${fmtBRL(cestasFrete)} · ${cOnline.length+cBalcao.length} vendas`, cor:'#16a34a' },
+      { id:'mc', nome:'📦 MC Embalagens', tot:mcTot, sub:`Online: ${fmtBRL(mcProd)} · Frete: ${fmtBRL(mcFrete)} · ${mcValid.length} pedidos`, cor:'#ea580c' },
+      { id:'papelaria', nome:'📄 Papelaria', tot:papTot, sub:`Loja Física: ${fmtBRL(papTot)} · Controle BLING`, cor:'#4f46e5' }
+    ];
+
+    bodyEl.innerHTML = `<div class="cards-grid">${lojas.map(l => {
+      const pct = totalGeral > 0 ? Math.round((l.tot / totalGeral) * 100) : 0;
+      return `<div class="card" style="border-left:5px solid ${l.cor};cursor:pointer;" onclick="switchVendasScope('${l.id}')">
+        <div class="card-top">
+          <strong style="font-size:15px;">${l.nome}</strong>
+          <span class="badge b-gray">${pct}% do total</span>
+        </div>
+        <div style="font-size:22px;font-weight:800;color:${l.cor};margin:6px 0;">${fmtBRL(l.tot)}</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${l.sub}</div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${l.cor};"></div></div>
+        <div style="margin-top:8px;font-size:11px;font-weight:700;color:var(--primary);">Toque para ver detalhes e pedidos →</div>
+      </div>`;
+    }).join('')}</div>`;
+    return;
+  }
+
+  // MUNDO CAROL CESTAS
+  if (UI.vendasScope === 'cestas') {
+    let all = [...cOnline, ...cBalcao].filter(v => !q || `${v.cliente} ${v.vendedor} ${v.desc} ${v.pagamento} ${v.orderNum||''}`.toLowerCase().includes(q));
+    all.sort((a,b) => b.date - a.date);
+    const vOnline = all.filter(x=>x.canal==='Online').reduce((s,x)=>s+x.valorProd,0);
+    const vBalcao = all.filter(x=>x.canal==='Balcão').reduce((s,x)=>s+x.total,0);
+    const vFrete  = all.reduce((s,x)=>s+x.frete,0);
+    const vTot    = vOnline + vBalcao + vFrete;
+
+    statsEl.innerHTML = `
+      <div class="stat-box dark"><div class="lbl">Total Cestas</div><div class="val" style="color:#4ade80;">${fmtBRL(vTot)}</div><div class="sub">${all.length} vendas (${esc(bounds.label)})</div></div>
+      <div class="stat-box"><div class="lbl">Online (Prod)</div><div class="val" style="color:var(--primary)">${fmtBRL(vOnline)}</div></div>
+      <div class="stat-box"><div class="lbl">Balcão</div><div class="val" style="color:var(--warning)">${fmtBRL(vBalcao)}</div></div>
+      <div class="stat-box"><div class="lbl">Frete</div><div class="val">${fmtBRL(vFrete)}</div></div>
+    `;
+
+    bodyEl.innerHTML = renderGroupBreakdownHTML(all, 'pagamento', 'vendedor') +
+      `<div class="table-wrap"><table><thead><tr><th>Data</th><th>Canal</th><th>Cliente</th><th>Produto</th><th>Vend.</th><th>Pagto</th><th>Total</th></tr></thead><tbody>` +
+      (all.length ? all.map(v => `<tr>
+        <td>${esc(v.dateBR)}</td>
+        <td><span class="badge ${v.canal==='Balcão'?'b-amber':'b-blue'}">${esc(v.canal)}</span></td>
+        <td><strong>${esc(v.cliente)}</strong></td>
+        <td>${esc(v.desc)}</td>
+        <td>${esc(v.vendedor)}</td>
+        <td>${esc(v.pagamento)}</td>
+        <td><strong>${fmtBRL(v.total)}</strong>${v.frete?`<br><small style="color:var(--muted)">Frete ${fmtBRL(v.frete)}</small>`:''}</td>
+      </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;padding:24px;">Nenhuma venda no período.</td></tr>') +
+      `</tbody></table></div>`;
+    return;
+  }
+
+  // MC EMBALAGENS
+  if (UI.vendasScope === 'mc') {
+    let list = DB.vendasMC.filter(v => inRangeYMD(v.ymd, bounds));
+    if (mcStFilter === 'VALIDOS') list = list.filter(v => String(v.status).toLowerCase() !== 'cancelado');
+    else if (mcStFilter === 'PENDENTES') list = list.filter(v => !v.status || v.status === 'Pendente' || v.status === 'Pago');
+    if (q) list = list.filter(v => `${v.cliente} ${v.itens} ${v.status} ${v.id}`.toLowerCase().includes(q));
+    list.sort((a,b) => b.date - a.date);
+
+    const valid = list.filter(v => String(v.status).toLowerCase() !== 'cancelado');
+    const vProd = valid.reduce((s,v)=>s+v.valorProd,0);
+    const vFrete = valid.reduce((s,v)=>s+v.frete,0);
+    const mcSt = getMCStats();
+
+    statsEl.innerHTML = `
+      <div class="stat-box dark"><div class="lbl">Total MC Embalagens</div><div class="val" style="color:#fb923c;">${fmtBRL(vProd+vFrete)}</div><div class="sub">${valid.length} pedidos válidos (${esc(bounds.label)})</div></div>
+      <div class="stat-box"><div class="lbl">Produtos</div><div class="val" style="color:var(--primary)">${fmtBRL(vProd)}</div></div>
+      <div class="stat-box"><div class="lbl">Fretes</div><div class="val" style="color:var(--warning)">${fmtBRL(vFrete)}</div></div>
+      <div class="stat-box"><div class="lbl">Pendentes Agora</div><div class="val" style="color:var(--danger)">${mcSt.pendentes}</div><div class="sub">${mcSt.hoje} pedidos hoje</div></div>
+    `;
+
+    bodyEl.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Data</th><th>Cliente</th><th>Itens</th><th>Status</th><th>Pagto</th><th>Total</th></tr></thead><tbody>` +
+      (list.length ? list.map(v => {
+        const stLower = String(v.status).toLowerCase();
+        const bCls = stLower === 'cancelado' ? 'b-red' : (stLower === 'pendente' || stLower === 'pago') ? 'b-amber' : 'b-green';
+        return `<tr>
+          <td>${esc(v.dateBR)}</td>
+          <td><strong>${esc(v.cliente)}</strong><br><small style="color:var(--muted)">${esc(v.telefone)}</small></td>
+          <td style="max-width:260px;">${esc(v.itens)}</td>
+          <td><span class="badge ${bCls}">${esc(v.status)}</span></td>
+          <td>${esc(v.pagamento)}</td>
+          <td><strong>${fmtBRL(v.total)}</strong>${v.frete?`<br><small style="color:var(--muted)">Frete ${fmtBRL(v.frete)}</small>`:''}</td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="6" style="text-align:center;padding:24px;">Nenhum pedido no período.</td></tr>') +
+      `</tbody></table></div>`;
+    return;
+  }
+
+  // PAPELARIA
+  if (UI.vendasScope === 'papelaria') {
+    let list = papList.filter(v => !q || `${v.vendedor} ${v.dateBR}`.toLowerCase().includes(q));
+    list.sort((a,b) => b.date - a.date);
+    const sum = k => list.reduce((s,v)=>s+(v[k]||0),0);
+    const tot = sum('total');
+
+    statsEl.innerHTML = `
+      <div class="stat-box dark"><div class="lbl">Total Papelaria</div><div class="val" style="color:#818cf8;">${fmtBRL(tot)}</div><div class="sub">Qtd: BLING (${esc(bounds.label)})</div></div>
+      <div class="stat-box"><div class="lbl">Dinheiro</div><div class="val">${fmtBRL(sum('dinheiro'))}</div></div>
+      <div class="stat-box"><div class="lbl">Pix</div><div class="val">${fmtBRL(sum('pix'))}</div></div>
+      <div class="stat-box"><div class="lbl">Cartões (Déb/Créd)</div><div class="val">${fmtBRL(sum('debito')+sum('credito')+sum('creditoParc'))}</div></div>
+    `;
+
+    bodyEl.innerHTML = renderGroupBreakdownHTML(list, null, 'vendedor') +
+      `<div class="table-wrap"><table><thead><tr><th>Data</th><th>Vendedor</th><th>Dinheiro</th><th>Débito</th><th>Crédito</th><th>Créd. Parc</th><th>Pix</th><th>Total</th></tr></thead><tbody>` +
+      (list.length ? list.map(v => `<tr>
+        <td>${esc(v.dateBR)}</td>
+        <td><strong>${esc(v.vendedor)}</strong></td>
+        <td>${fmtBRL(v.dinheiro)}</td>
+        <td>${fmtBRL(v.debito)}</td>
+        <td>${fmtBRL(v.credito)}</td>
+        <td>${fmtBRL(v.creditoParc)}</td>
+        <td>${fmtBRL(v.pix)}</td>
+        <td><strong style="color:var(--success)">${fmtBRL(v.total)}</strong></td>
+      </tr>`).join('') : '<tr><td colspan="8" style="text-align:center;padding:24px;">Nenhum fechamento no período.</td></tr>') +
+      `</tbody></table></div>`;
+  }
+}
+
+function renderGroupBreakdownHTML(list, payKey, sellerKey) {
+  if (!list.length) return '';
+  const buildMap = key => {
+    const m = {};
+    list.forEach(v => { const k = v[key] || 'Outros'; m[k] = (m[k]||0) + v.total; });
+    return Object.entries(m).sort((a,b)=>b[1]-a[1]);
+  };
+  let html = '<div class="cards-grid" style="margin-bottom:12px;">';
+  if (payKey) {
+    html += `<div class="card"><strong style="font-size:12px;color:var(--muted);text-transform:uppercase;">Por Forma de Pagamento</strong><div style="margin-top:8px;">` +
+      buildMap(payKey).map(([k,v]) => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);font-size:12.5px;"><span>${esc(k)}</span><strong>${fmtBRL(v)}</strong></div>`).join('') +
+      `</div></div>`;
+  }
+  if (sellerKey) {
+    html += `<div class="card"><strong style="font-size:12px;color:var(--muted);text-transform:uppercase;">Por Vendedor</strong><div style="margin-top:8px;">` +
+      buildMap(sellerKey).map(([k,v]) => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);font-size:12.5px;"><span>${esc(k)}</span><strong>${fmtBRL(v)}</strong></div>`).join('') +
+      `</div></div>`;
+  }
+  html += '</div>';
+  return html;
+}
+
+// ============================================================
+// 8. RELATÓRIO DE KM & SALDO DO MOTOQUEIRO
+// ============================================================
+function loadKmDefaults() {
+  try {
+    const c = JSON.parse(localStorage.getItem('mc_km_cfg') || '{}');
+    if (c.valorKm !== undefined) document.getElementById('cfgValorKm').value = c.valorKm;
+    if (c.valorEntrega !== undefined) document.getElementById('cfgValorEntrega').value = c.valorEntrega;
+    if (c.diariaRota !== undefined) document.getElementById('cfgDiariaRota').value = c.diariaRota;
+  } catch(e){}
+}
+function saveKmDefaults() {
+  localStorage.setItem('mc_km_cfg', JSON.stringify({
+    valorKm: parseNum(document.getElementById('cfgValorKm').value),
+    valorEntrega: parseNum(document.getElementById('cfgValorEntrega').value),
+    diariaRota: parseNum(document.getElementById('cfgDiariaRota').value)
+  }));
+  renderKmSaldo();
+}
+function getRotaKmEntry(rotaId) {
+  try { return JSON.parse(localStorage.getItem('mc_km_rotas') || '{}')[rotaId] || {}; } catch(e){ return {}; }
+}
+function updateRotaKmEntry(rotaId, field, val) {
+  let all = {};
+  try { all = JSON.parse(localStorage.getItem('mc_km_rotas') || '{}'); } catch(e){}
+  if (!all[rotaId]) all[rotaId] = {};
+  all[rotaId][field] = val === '' ? '' : Number(val);
+  if (field === 'kmIni' || field === 'kmFim') {
+    const ini = Number(all[rotaId].kmIni || 0), fim = Number(all[rotaId].kmFim || 0);
+    if (fim >= ini && ini > 0) all[rotaId].kmTotal = Math.round((fim - ini) * 10) / 10;
+  }
+  localStorage.setItem('mc_km_rotas', JSON.stringify(all));
+  renderKmSaldo();
+}
+function setKmPeriod(mode, btn) {
+  UI.kmPeriod = mode;
+  if (btn) {
+    btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  renderKmSaldo();
+}
+function switchKmTab(tab) {
+  UI.kmTab = tab;
+  document.getElementById('kmTab-resumo').classList.toggle('active', tab === 'resumo');
+  document.getElementById('kmTab-rotas').classList.toggle('active', tab === 'rotas');
+  renderKmSaldo();
+}
+
+function renderKmSaldo() {
+  populateDriverSelects();
+  const bounds = getPeriodBounds(UI.kmPeriod, null, 'kmStart', 'kmEnd');
+  const driverF = document.getElementById('kmDriverFilter').value;
+  const vKm = parseNum(document.getElementById('cfgValorKm').value);
+  const vEnt = parseNum(document.getElementById('cfgValorEntrega').value);
+  const vDiaria = parseNum(document.getElementById('cfgDiariaRota').value);
+
+  const rotas = DB.rotas.filter(r => {
+    const ymd = toYMD(parseAnyDate(r.data_rota));
+    if (!inRangeYMD(ymd, bounds)) return false;
+    if (driverF !== 'TODOS' && r.entregador !== driverF) return false;
+    return true;
+  });
+
+  const body = document.getElementById('kmSaldoBody');
+  if (!rotas.length) {
+    body.innerHTML = `<div class="empty">🏍️ Nenhuma rota encontrada para cálculo de KM e saldo em <strong>${esc(bounds.label)}</strong>.</div>`;
+    return;
+  }
+
+  // Calcular por rota e consolidar por motoqueiro
+  const porMoto = {};
+  const rotasCalc = rotas.map(r => {
+    const itens = DB.rotaItens.filter(it => it.rota_id === r.id);
+    const entregas = itens.filter(it => it.tipo !== 'parada' && (it.status === 'concluido' || it.status === 'problema')).length;
+    const paradas  = itens.filter(it => it.tipo === 'parada' && (it.status === 'concluido' || it.status === 'problema')).length;
+    const pend     = itens.filter(it => it.status === 'pendente').length;
+    const kmData   = getRotaKmEntry(r.id);
+    const kmTotal  = Number(kmData.kmTotal || 0);
+    const extra    = Number(kmData.adicional || 0);
+    const desc     = Number(kmData.desconto || 0);
+    const saldo    = (kmTotal * vKm) + (entregas * vEnt) + vDiaria + extra - desc;
+
+    if (!porMoto[r.entregador]) {
+      porMoto[r.entregador] = { nome: r.entregador, rotas: 0, entregas: 0, paradas: 0, pend: 0, kmTotal: 0, extra: 0, desc: 0, saldo: 0 };
+    }
+    const m = porMoto[r.entregador];
+    m.rotas++; m.entregas += entregas; m.paradas += paradas; m.pend += pend;
+    m.kmTotal += kmTotal; m.extra += extra; m.desc += desc; m.saldo += saldo;
+
+    return { rota: r, itens, entregas, paradas, pend, kmData, kmTotal, extra, desc, saldo };
+  });
+
+  const totSaldoGeral = Object.values(porMoto).reduce((s,m)=>s+m.saldo,0);
+  const totKmGeral = Object.values(porMoto).reduce((s,m)=>s+m.kmTotal,0);
+
+  const resumoHeader = `<div class="stats-grid">
+    <div class="stat-box dark"><div class="lbl">Total Saldo a Pagar (${esc(bounds.label)})</div><div class="val" style="color:#4ade80;">${fmtBRL(totSaldoGeral)}</div><div class="sub">${rotas.length} rotas no período</div></div>
+    <div class="stat-box"><div class="lbl">KM Total Lançado</div><div class="val">${totKmGeral.toFixed(1)} km</div><div class="sub">Base R$ ${vKm.toFixed(2)}/km</div></div>
+    <div class="stat-box"><div class="lbl">Entregas Concluídas</div><div class="val">${rotasCalc.reduce((s,x)=>s+x.entregas,0)}</div><div class="sub">${rotasCalc.reduce((s,x)=>s+x.paradas,0)} paradas extras</div></div>
+  </div>`;
+
+  if (UI.kmTab === 'resumo') {
+    body.innerHTML = resumoHeader + `<div class="table-wrap"><table>
+      <thead><tr><th>Motoqueiro</th><th>Rotas</th><th>Entregas</th><th>Paradas</th><th>Pendentes</th><th>KM Total</th><th>Adic./Desc.</th><th>Saldo Total</th></tr></thead>
+      <tbody>` + Object.values(porMoto).sort((a,b)=>a.nome.localeCompare(b.nome)).map(m => `<tr>
+        <td><strong>🏍️ ${esc(m.nome)}</strong></td>
+        <td>${m.rotas}</td>
+        <td><span class="badge b-green">${m.entregas}</span></td>
+        <td>${m.paradas}</td>
+        <td>${m.pend > 0 ? `<span class="badge b-amber">${m.pend}</span>` : '0'}</td>
+        <td><strong>${m.kmTotal.toFixed(1)} km</strong></td>
+        <td>+${fmtBRL(m.extra)} / -${fmtBRL(m.desc)}</td>
+        <td><strong style="color:var(--success);font-size:14px;">${fmtBRL(m.saldo)}</strong></td>
+      </tr>`).join('') + `</tbody></table></div>
+      <div style="font-size:11.5px;color:var(--muted);">💡 Para lançar ou ajustar KM Inicial, KM Final, Adicional ou Vale de cada rota, clique na aba <strong>"🛣️ Detalhamento de KM por Rota"</strong> acima.</div>`;
+  } else {
+    body.innerHTML = resumoHeader + `<div class="table-wrap"><table>
+      <thead><tr><th>Data / Rota</th><th>Motoqueiro</th><th>Concl.</th><th>KM Ini</th><th>KM Fim</th><th>Total KM</th><th>Adic. (R$)</th><th>Desc. (R$)</th><th>Saldo Rota</th></tr></thead>
+      <tbody>` + rotasCalc.map(x => `<tr>
+        <td><strong>${esc(x.rota.data_rota)}</strong><br><small>${x.rota.numero_rota}ª Rota</small></td>
+        <td><strong>${esc(x.rota.entregador)}</strong></td>
+        <td>${x.entregas} ent. ${x.paradas?`+${x.paradas} par.`:''}</td>
+        <td><input type="number" class="input-ctrl" style="width:72px;" value="${x.kmData.kmIni??''}" onchange="updateRotaKmEntry(${x.rota.id},'kmIni',this.value)"></td>
+        <td><input type="number" class="input-ctrl" style="width:72px;" value="${x.kmData.kmFim??''}" onchange="updateRotaKmEntry(${x.rota.id},'kmFim',this.value)"></td>
+        <td><input type="number" step="0.1" class="input-ctrl" style="width:72px;font-weight:700;" value="${x.kmData.kmTotal??''}" onchange="updateRotaKmEntry(${x.rota.id},'kmTotal',this.value)"></td>
+        <td><input type="number" step="1" class="input-ctrl" style="width:68px;" value="${x.kmData.adicional??''}" onchange="updateRotaKmEntry(${x.rota.id},'adicional',this.value)"></td>
+        <td><input type="number" step="1" class="input-ctrl" style="width:68px;" value="${x.kmData.desconto??''}" onchange="updateRotaKmEntry(${x.rota.id},'desconto',this.value)"></td>
+        <td><strong style="color:var(--success);">${fmtBRL(x.saldo)}</strong></td>
+      </tr>`).join('') + `</tbody></table></div>`;
+  }
+}
+
+// ============================================================
+// 9. AVALIAÇÕES GOOGLE (MUNDO CAROL & MC EMBALAGENS)
+// ============================================================
+function toggleGoogleConfig() {
+  const box = document.getElementById('googleConfigBox');
+  box.style.display = box.style.display === 'none' ? 'flex' : 'none';
+  try {
+    const c = JSON.parse(localStorage.getItem('mc_google_rev_cfg') || '{}');
+    document.getElementById('gAppsUrl').value = c.appsUrl || '';
+    document.getElementById('gApiKey').value  = c.apiKey || '';
+    document.getElementById('gPlaceMC').value = c.placeMC || '';
+    document.getElementById('gPlaceEmb').value = c.placeEmb || '';
+  } catch(e){}
+}
+async function saveGoogleConfig() {
+  const cfg = {
+    appsUrl: document.getElementById('gAppsUrl').value.trim(),
+    apiKey:  document.getElementById('gApiKey').value.trim(),
+    placeMC: document.getElementById('gPlaceMC').value.trim(),
+    placeEmb: document.getElementById('gPlaceEmb').value.trim()
+  };
+  localStorage.setItem('mc_google_rev_cfg', JSON.stringify(cfg));
+  await fetchGoogleReviews();
+  renderAvaliacoes();
+}
+async function fetchGoogleReviews() {
+  let cfg = {};
+  try { cfg = JSON.parse(localStorage.getItem('mc_google_rev_cfg') || '{}'); } catch(e){}
+  if (cfg.appsUrl) {
+    try {
+      const data = await fetch(cfg.appsUrl).then(r => r.json());
+      if (data.MUNDO_CAROL) DB.googleReviews.MUNDO_CAROL = data.MUNDO_CAROL;
+      if (data.MC_EMBALAGENS) DB.googleReviews.MC_EMBALAGENS = data.MC_EMBALAGENS;
+      if (data.stats) DB.googleReviews.stats = data.stats;
+    } catch(e){ console.warn('Erro proxy Google Reviews', e); }
+  }
+}
+function getManualReviews() {
+  try { return JSON.parse(localStorage.getItem('mc_manual_reviews') || '[]'); } catch(e){ return []; }
+}
+function openAddManualReview() {
+  document.getElementById('mrData').value = ymdToday(0);
+  document.getElementById('manualReviewModal').classList.add('show');
+}
+function saveManualReview() {
+  const list = getManualReviews();
+  list.unshift({
+    id: Date.now(),
+    loja: document.getElementById('mrLoja').value,
+    autor: document.getElementById('mrAutor').value.trim() || 'Cliente Google',
+    nota: Number(document.getElementById('mrNota').value),
+    data: document.getElementById('mrData').value,
+    texto: document.getElementById('mrTexto').value.trim()
+  });
+  localStorage.setItem('mc_manual_reviews', JSON.stringify(list));
+  document.getElementById('manualReviewModal').classList.remove('show');
+  renderAvaliacoes();
+}
+function setReviewStore(store, btn) {
+  UI.reviewStore = store;
+  btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderAvaliacoes();
+}
+function renderAvaliacoes() {
+  const starF = document.getElementById('reviewStarFilter').value;
+  const manual = getManualReviews();
+  const listMC  = [...(DB.googleReviews.MUNDO_CAROL || []), ...manual.filter(r => r.loja === 'MUNDO_CAROL')];
+  const listEmb = [...(DB.googleReviews.MC_EMBALAGENS || []), ...manual.filter(r => r.loja === 'MC_EMBALAGENS')];
+
+  const calcStats = (arr, key) => {
+    const st = DB.googleReviews.stats?.[key];
+    if (st) return st;
+    if (!arr.length) return { avg: '—', total: 0 };
+    const avg = (arr.reduce((s,r)=>s+Number(r.nota||0),0) / arr.length).toFixed(1);
+    return { avg, total: arr.length };
+  };
+  const sMC = calcStats(listMC, 'MUNDO_CAROL');
+  const sEmb = calcStats(listEmb, 'MC_EMBALAGENS');
+
+  let combined = [];
+  if (UI.reviewStore === 'TODAS' || UI.reviewStore === 'MUNDO_CAROL') combined.push(...listMC.map(r => ({...r, lojaNome:'🌸 Mundo Carol'})));
+  if (UI.reviewStore === 'TODAS' || UI.reviewStore === 'MC_EMBALAGENS') combined.push(...listEmb.map(r => ({...r, lojaNome:'📦 MC Embalagens'})));
+
+  if (starF !== 'TODAS') {
+    const n = Number(starF);
+    combined = combined.filter(r => n === 3 ? Number(r.nota) <= 3 : Number(r.nota) === n);
+  }
+
+  document.getElementById('avaliacoesBody').innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-box" style="border-left:4px solid #e11d48;">
+        <div class="lbl">🌸 Mundo Carol (Google)</div>
+        <div class="val">⭐ ${esc(sMC.avg)}</div>
+        <div class="sub">${sMC.total} avaliações registradas</div>
+        <div style="margin-top:8px;">
+          <a href="https://www.google.com/search?q=Mundo+Carol+avaliacoes" target="_blank" class="btn-outline" style="text-decoration:none;display:inline-block;">Abrir no Google ↗</a>
+        </div>
+      </div>
+      <div class="stat-box" style="border-left:4px solid #ea580c;">
+        <div class="lbl">📦 MC Embalagens (Google)</div>
+        <div class="val">⭐ ${esc(sEmb.avg)}</div>
+        <div class="sub">${sEmb.total} avaliações registradas</div>
+        <div style="margin-top:8px;">
+          <a href="https://www.google.com/search?q=MC+Embalagens+avaliacoes" target="_blank" class="btn-outline" style="text-decoration:none;display:inline-block;">Abrir no Google ↗</a>
+        </div>
+      </div>
+    </div>
+    ${combined.length ? `<div class="cards-grid">${combined.map(r => `
+      <div class="card">
+        <div class="card-top">
+          <strong>${esc(r.autor || 'Cliente')}</strong>
+          <span class="badge b-purple">${esc(r.lojaNome)}</span>
+        </div>
+        <div style="color:#f59e0b;font-size:14px;margin-bottom:4px;">${'★'.repeat(Number(r.nota||5))}${'☆'.repeat(5-Number(r.nota||5))} <span style="font-size:11px;color:var(--muted)">${esc(r.data ? ymdToBR(r.data) : '')}</span></div>
+        <div style="font-size:12.5px;color:var(--text);line-height:1.45;">${esc(r.texto || '(Sem comentário escrito)')}</div>
+      </div>`).join('')}</div>`
+    : `<div class="empty">⭐ Nenhuma avaliação carregada ainda.<br><small>Use o botão <strong>"Configurar API / Proxy"</strong> para sincronizar automaticamente as notas do Google, ou <strong>"Abrir no Google ↗"</strong> / <strong>"+ Registrar Avaliação Manual"</strong>.</small></div>`}
+  `;
+}
+
+// ============================================================
+// 10 & 11. CARTÃO DE PONTO & BANCO DE HORAS (LÓGICA DO ARQUIVO 3)
+// ============================================================
+function timeToMin(t) { if (!t) return 0; const [h,m] = t.split(':').map(Number); return (h*60)+m; }
+function minToHHMM(min) {
+  const s = min < 0 ? '-' : '';
+  const a = Math.abs(Math.round(min));
+  return `${s}${Math.floor(a/60)}:${String(a%60).padStart(2,'0')}`;
+}
+function calcWorkedMin(rec) {
+  if (!rec || !rec.entrada || !rec.saida) return 0;
+  let e = timeToMin(rec.entrada), s = timeToMin(rec.saida);
+  if (s < e) s += 1440;
+  let w = s - e;
+  if (rec.saida_almoco && rec.volta_almoco) {
+    let sa = timeToMin(rec.saida_almoco), va = timeToMin(rec.volta_almoco);
+    if (va < sa) va += 1440;
+    w -= (va - sa);
+  } else if (w > 360) {
+    w -= 60;
+  }
+  return Math.max(0, w);
+}
+function calcDayBalanceObj(worked, dow, isHoliday, obs) {
+  if (['nao-trabalhava','falta','folga','atestado','ferias'].includes(obs) || dow === 0) return { balance: 0, bank: 0, extra: 0 };
+  if (isHoliday && obs === 'feriado-descanso') return { balance: 0, bank: 0, extra: 0 };
+  if (isHoliday) {
+    const diff = worked - 480;
+    if (diff <= 0) return { balance: 0, bank: 0, extra: 0 };
+    return { balance: diff, bank: Math.min(diff, 120), extra: Math.max(0, diff - 120) };
+  }
+  const base = (dow === 6) ? 240 : 480;
+  const diff = worked - base;
+  if (diff > 0) return { balance: diff, bank: Math.min(diff, 120), extra: Math.max(0, diff - 120) };
+  return { balance: diff, bank: diff, extra: 0 };
+}
+
+async function fetchMesPonto(year, month) {
+  const ym = `${year}-${String(month).padStart(2,'0')}`;
+  if (DB.registrosPontoCache[ym]) return DB.registrosPontoCache[ym];
+  const start = `${ym}-01`, end = `${ym}-${new Date(year, month, 0).getDate()}`;
+  const [resReg, resLogs] = await Promise.all([
+    sbPonto.from('registros_ponto').select('*').gte('data', start).lte('data', end),
+    sbPonto.from('logs_gestor').select('*').gte('data_alteracao', start).lte('data_alteracao', end).order('data_registro',{ascending:false})
+  ]);
+  const map = {};
+  (resReg.data || []).forEach(r => {
+    if (!map[r.funcionario_id]) map[r.funcionario_id] = {};
+    map[r.funcionario_id][r.data] = r;
+  });
+  DB.registrosPontoCache[ym] = map;
+  DB.logsGestorCache[ym] = resLogs.data || [];
+  return map;
+}
+
+async function preloadPontoMesAtual() {
+  const d = new Date();
+  await fetchMesPonto(d.getFullYear(), d.getMonth() + 1);
+}
+
+function getPontoHojeIncompletos() {
+  const d = new Date();
+  if (d.getDay() === 0) return [];
+  const ym = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+  const today = ymdToday(0);
+  const cache = DB.registrosPontoCache[ym] || {};
+  return DB.funcionarios.filter(f => {
+    const r = (cache[f.id] && cache[f.id][today]) || {};
+    if (['folga','falta','atestado','ferias','feriado-descanso','nao-trabalhava'].includes(r.observacao)) return false;
+    return !(r.entrada && r.saida_almoco && r.volta_almoco && r.saida);
+  });
+}
+
+function populatePontoSelects() {
+  const ymNow = `${new Date().getFullYear()}-${String(new Date().getMonth()+1).padStart(2,'0')}`;
+  if (!document.getElementById('pontoMonth').value) document.getElementById('pontoMonth').value = ymNow;
+  if (!document.getElementById('bhMonth').value) document.getElementById('bhMonth').value = ymNow;
+
+  const pSel = document.getElementById('pontoEmpSelect');
+  const bhSel = document.getElementById('bhEmpSelect');
+  const curP = pSel.value, curBH = bhSel.value;
+
+  pSel.innerHTML = DB.funcionarios.map(f => `<option value="${f.id}">${esc(f.nome)}</option>`).join('');
+  bhSel.innerHTML = `<option value="TODOS">Resumo Geral da Equipe</option>` + DB.funcionarios.map(f => `<option value="${f.id}">${esc(f.nome)}</option>`).join('');
+
+  if (curP && DB.funcionarios.some(f => String(f.id) === curP)) pSel.value = curP;
+  if (curBH) bhSel.value = curBH;
+}
+
+function computeEmployeeMonthSummary(emp, year, month, recsByEmp, logs) {
+  const days = new Date(year, month, 0).getDate();
+  const empRecs = recsByEmp[emp.id] || {};
+  let totalHoras = 0, bancoPos = 0, bancoNeg = 0, extras = 0;
+  const faltas = [], folgas = [], atestados = [], ferias = [], ferTrab = [], ferDesc = [], inconsist = [];
+  const rows = [];
+
+  for (let d = 1; d <= days; d++) {
+    const date = new Date(year, month-1, d);
+    const dow = date.getDay();
+    const key = `${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const rec = empRecs[key] || {};
+    const isHol = DB.feriados.some(h => h.data === key);
+    const temH = Boolean(rec.entrada || rec.saida_almoco || rec.volta_almoco || rec.saida);
+    let obs = rec.observacao || '';
+    if (dow === 0 && temH && !obs && !isHol) obs = 'domingo-trabalhado';
+    if (isHol && !obs) obs = temH ? 'feriado-trabalhado' : 'feriado-descanso';
+
+    const worked = calcWorkedMin(rec);
+    const { balance, bank, extra } = calcDayBalanceObj(worked, dow, isHol, obs);
+
+    totalHoras += worked;
+    if (bank > 0) bancoPos += bank;
+    else if (bank < 0) bancoNeg += Math.abs(bank);
+    extras += extra;
+
+    const br = `${String(d).padStart(2,'0')}/${String(month).padStart(2,'0')}`;
+    if (obs === 'falta') faltas.push(br);
+    if (obs === 'folga') folgas.push(br);
+    if (obs === 'atestado') atestados.push(br);
+    if (obs === 'ferias') ferias.push(br);
+    if (obs === 'feriado-trabalhado') ferTrab.push(br);
+    if (obs === 'feriado-descanso') ferDesc.push(br);
+
+    if (rec.entrada && rec.saida_almoco && !rec.volta_almoco && !rec.saida) {
+      inconsist.push(`${br} (Saída almoço sem retorno)`);
+    }
+
+    rows.push({ d, br, dow, dayName: ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][dow], rec, isHol, obs, worked, balance });
+  }
+
+  const empLogs = (logs || []).filter(l => String(l.funcionario_id) === String(emp.id));
+  return {
+    emp, totalHoras, bancoPos, bancoNeg, extras,
+    saldoFinal: bancoPos - bancoNeg,
+    faltas, folgas, atestados, ferias, ferTrab, ferDesc, inconsist,
+    logs: empLogs, rows
+  };
+}
+
+async function renderPontoView() {
+  populatePontoSelects();
+  const ym = document.getElementById('pontoMonth').value;
+  const [year, month] = ym.split('-').map(Number);
+  const recsByEmp = await fetchMesPonto(year, month);
+  const logs = DB.logsGestorCache[`${year}-${String(month).padStart(2,'0')}`] || [];
+
+  // Faixa de Hoje
+  const today = ymdToday(0);
+  const ymNow = today.slice(0,7);
+  const [yN, mN] = ymNow.split('-').map(Number);
+  const recsNow = await fetchMesPonto(yN, mN);
+
+  document.getElementById('pontoHojeStrip').innerHTML = `
+    <div class="card">
+      <strong style="font-size:12.5px;color:var(--dark);display:block;margin-bottom:8px;">📍 Marcações de Hoje (${ymdToBR(today)})</strong>
+      <div class="cards-grid">${DB.funcionarios.map(f => {
+        const r = (recsNow[f.id] && recsNow[f.id][today]) || {};
+        const full = r.entrada && r.saida_almoco && r.volta_almoco && r.saida;
+        return `<div style="padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:#f8fafc;cursor:pointer;" onclick="document.getElementById('pontoEmpSelect').value='${f.id}';renderPontoView()">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <strong style="font-size:13px;">${esc(f.nome.split(' ')[0])}</strong>
+            <span class="badge ${full?'b-green':(r.entrada?'b-amber':'b-gray')}">${full?'Completo':(r.entrada?'Em andamento':'Pendente')}</span>
+          </div>
+          <div style="font-size:11px;font-family:monospace;color:#334155;">
+            E:${r.entrada||'--:--'} · SA:${r.saida_almoco||'--:--'} · VA:${r.volta_almoco||'--:--'} · S:${r.saida||'--:--'}
+          </div>
+        </div>`;
+      }).join('')}</div>
+    </div>`;
+
+  const empId = document.getElementById('pontoEmpSelect').value;
+  const emp = DB.funcionarios.find(f => String(f.id) === String(empId));
+  if (!emp) { document.getElementById('pontoBody').innerHTML = '<div class="empty">Nenhum funcionário ativo.</div>'; return; }
+
+  const sum = computeEmployeeMonthSummary(emp, year, month, recsByEmp, logs);
+  document.getElementById('pontoBody').innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-box"><div class="lbl">Total Trabalhado</div><div class="val">${minToHHMM(sum.totalHoras)}</div></div>
+      <div class="stat-box"><div class="lbl">Saldo Banco</div><div class="val" style="color:${sum.saldoFinal>=0?'var(--success)':'var(--danger)'}">${minToHHMM(sum.saldoFinal)}</div></div>
+      <div class="stat-box"><div class="lbl">Horas Extras</div><div class="val" style="color:var(--primary)">${minToHHMM(sum.extras)}</div></div>
+      <div class="stat-box"><div class="lbl">Intervenções Gestor</div><div class="val">${sum.logs.length}</div></div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Data</th><th>Dia</th><th>Ent</th><th>Sai Alm</th><th>Vol Alm</th><th>Sai</th><th>H.T.</th><th>Saldo</th><th>Obs</th></tr></thead>
+      <tbody>${sum.rows.map(rw => {
+        const trCls = rw.isHol ? 'tr-hol' : (rw.dow === 0 ? 'tr-sun' : (rw.dow === 6 ? 'tr-sat' : ''));
+        return `<tr class="${trCls}">
+          <td><strong>${rw.br}</strong></td>
+          <td>${rw.dayName}</td>
+          <td style="font-family:monospace">${rw.rec.entrada || '—'}</td>
+          <td style="font-family:monospace">${rw.rec.saida_almoco || '—'}</td>
+          <td style="font-family:monospace">${rw.rec.volta_almoco || '—'}</td>
+          <td style="font-family:monospace">${rw.rec.saida || '—'}</td>
+          <td><strong>${minToHHMM(rw.worked)}</strong></td>
+          <td style="font-weight:700;color:${rw.balance>=0?'var(--success)':'var(--danger)'}">${minToHHMM(rw.balance)}</td>
+          <td>${esc(rw.obs || 'Normal')}${rw.rec.manager_intervention?' *':''}</td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table></div>
+  `;
+}
+
+async function renderBancoHorasView() {
+  populatePontoSelects();
+  const ym = document.getElementById('bhMonth').value;
+  const [year, month] = ym.split('-').map(Number);
+  const recsByEmp = await fetchMesPonto(year, month);
+  const logs = DB.logsGestorCache[`${year}-${String(month).padStart(2,'0')}`] || [];
+  const empFilter = document.getElementById('bhEmpSelect').value;
+
+  const listEmps = empFilter === 'TODOS' ? DB.funcionarios : DB.funcionarios.filter(f => String(f.id) === String(empFilter));
+  const summaries = listEmps.map(e => computeEmployeeMonthSummary(e, year, month, recsByEmp, logs));
+
+  // Feriados Pendentes / Próximos (a partir de hoje)
+  const today = ymdToday(0);
+  const feriadosFuturos = DB.feriados.filter(f => f.data >= today);
+  const feriadosMes = DB.feriados.filter(f => f.data.startsWith(ym));
+
+  let html = `
+    <div class="stats-grid">
+      <div class="stat-box dark"><div class="lbl">Funcionários Ativos</div><div class="val">${summaries.length}</div><div class="sub">Competência ${String(month).padStart(2,'0')}/${year}</div></div>
+      <div class="stat-box"><div class="lbl">Feriados no Mês</div><div class="val" style="color:var(--warning)">${feriadosMes.length}</div><div class="sub">${feriadosMes.map(f=>ymdToBR(f.data).slice(0,5)+' '+f.nome).join(', ') || 'Nenhum'}</div></div>
+      <div class="stat-box"><div class="lbl">Feriados Pendentes/Próximos</div><div class="val" style="color:var(--primary)">${feriadosFuturos.length}</div><div class="sub">${feriadosFuturos.slice(0,3).map(f=>ymdToBR(f.data).slice(0,5)+' '+f.nome).join(', ') || 'Nenhum cadastrado'}</div></div>
+    </div>
+
+    <div class="table-wrap"><table>
+      <thead><tr><th>Funcionário</th><th>H. Trab.</th><th>Banco (+)</th><th>Banco (-)</th><th>Extras</th><th>Saldo Final</th><th>Faltas</th><th>Folgas</th><th>Fer. Trab</th><th>Fer. Desc</th><th>Atest./Fér.</th></tr></thead>
+      <tbody>${summaries.map(s => `<tr>
+        <td><strong>${esc(s.emp.nome)}</strong>${s.inconsist.length?`<br><span class="badge b-red">${s.inconsist.length} pend. ponto</span>`:''}</td>
+        <td>${minToHHMM(s.totalHoras)}</td>
+        <td style="color:var(--success);font-weight:700;">${minToHHMM(s.bancoPos)}</td>
+        <td style="color:var(--danger);font-weight:700;">${minToHHMM(-s.bancoNeg)}</td>
+        <td style="color:var(--primary);font-weight:700;">${minToHHMM(s.extras)}</td>
+        <td style="font-weight:800;font-size:13.5px;color:${s.saldoFinal>=0?'var(--success)':'var(--danger)'}">${minToHHMM(s.saldoFinal)}</td>
+        <td>${s.faltas.length}</td>
+        <td>${s.folgas.length}</td>
+        <td>${s.ferTrab.length > 0 ? `<span class="badge b-amber" title="Trabalhou no feriado">${s.ferTrab.length}</span>` : '0'}</td>
+        <td>${s.ferDesc.length}</td>
+        <td>${s.atestados.length + s.ferias.length}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>
+
+    <div class="cards-grid">
+      ${summaries.map(s => `<div class="card">
+        <div class="card-top">
+          <strong>${esc(s.emp.nome)}</strong>
+          <span class="badge ${s.saldoFinal>=0?'b-green':'b-red'}">Saldo: ${minToHHMM(s.saldoFinal)}</span>
+        </div>
+        <div style="font-size:12px;line-height:1.6;color:#334155;">
+          <div><strong>Folgas (${s.folgas.length}):</strong> ${s.folgas.join(', ') || 'Nenhuma'}</div>
+          <div><strong>Faltas (${s.faltas.length}):</strong> ${s.faltas.join(', ') || 'Nenhuma'}</div>
+          <div><strong>Feriados Trabalhados (${s.ferTrab.length}):</strong> ${s.ferTrab.join(', ') || 'Nenhum'}</div>
+          <div><strong>Feriados Descansados (${s.ferDesc.length}):</strong> ${s.ferDesc.join(', ') || 'Nenhum'}</div>
+          <div><strong>Atestados / Férias:</strong> ${[...s.atestados.map(d=>d+' (At)'), ...s.ferias.map(d=>d+' (Fér)')].join(', ') || 'Nenhum'}</div>
+          ${s.inconsist.length ? `<div style="color:var(--danger);"><strong>⚠️ Inconsistências no ponto:</strong> ${s.inconsist.join(', ')}</div>` : ''}
+        </div>
+      </div>`).join('')}
+    </div>
+  `;
+  document.getElementById('bhBody').innerHTML = html;
+}
+
+// ============================================================
+// 12. CENTRAL DE ALERTAS
+// ============================================================
+function countAllAlerts() {
+  const late = DB.allEvents.filter(isEventLate).length;
+  const unprinted = DB.allEvents.filter(ev => ev.source !== 'manual' && !ev.isPrinted && ev.deliveryYMD >= ymdToday(0)).length;
+  const dups = DB.allEvents.filter(ev => ev.isDuplicate).length;
+  const mcPend = getMCStats().pendentes;
+  const pontoInc = getPontoHojeIncompletos().length;
+  return late + (unprinted > 0 ? 1 : 0) + (dups > 0 ? 1 : 0) + (mcPend > 0 ? 1 : 0) + (pontoInc > 0 ? 1 : 0);
+}
+
+function renderAlertasView() {
+  const late = DB.allEvents.filter(isEventLate);
+  const unprinted = DB.allEvents.filter(ev => ev.source !== 'manual' && !ev.isPrinted && ev.deliveryYMD >= ymdToday(0));
+  const dups = DB.allEvents.filter(ev => ev.isDuplicate);
+  const mcSt = getMCStats();
+  const pontoInc = getPontoHojeIncompletos();
+  const ferFut = DB.feriados.filter(f => f.data >= ymdToday(0)).slice(0,5);
+
+  document.getElementById('alertasBody').innerHTML = `<div class="cards-grid">
+    <div class="card" style="border-left:4px solid var(--danger);">
+      <div class="card-top"><strong>⚠️ Pedidos Atrasados Hoje</strong><span class="badge b-red">${late.length}</span></div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">Entregas cujo horário já passou e ainda não saíram para rota.</p>
+      <button class="btn-outline" onclick="openView('agenda',{status:'ATRASADO'})">Abrir na Agenda →</button>
+    </div>
+
+    <div class="card" style="border-left:4px solid var(--warning);">
+      <div class="card-top"><strong>🖨️ Fichas Sem Imprimir (Hoje+)</strong><span class="badge b-amber">${unprinted.length}</span></div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">Pedidos que entraram e ainda não tiveram impressão confirmada.</p>
+      <button class="btn-outline" onclick="openView('agenda',{status:'SEM_IMPRIMIR'})">Ver Sem Imprimir →</button>
+    </div>
+
+    <div class="card" style="border-left:4px solid #ea580c;">
+      <div class="card-top"><strong>📦 MC Embalagens Pendentes</strong><span class="badge b-amber">${mcSt.pendentes}</span></div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">Pedidos Pendentes / Pagos aguardando separação ou envio.</p>
+      <button class="btn-outline" onclick="openView('vendas_mc')">Ver MC Embalagens →</button>
+    </div>
+
+    <div class="card" style="border-left:4px solid var(--purple);">
+      <div class="card-top"><strong>⏰ Ponto Hoje Pendente/Incompleto</strong><span class="badge b-purple">${pontoInc.length}</span></div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">${pontoInc.length ? pontoInc.map(f=>f.nome.split(' ')[0]).join(', ') : 'Todos com ponto completo hoje.'}</p>
+      <button class="btn-outline" onclick="openView('ponto')">Ver Cartão de Ponto →</button>
+    </div>
+
+    <div class="card" style="border-left:4px solid var(--danger);">
+      <div class="card-top"><strong>👯 Possíveis Pedidos Duplicados</strong><span class="badge b-red">${dups.length}</span></div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">Pedidos com mesmo cliente, data, horário e produto.</p>
+      <button class="btn-outline" onclick="openView('agenda')">Conferir na Agenda →</button>
+    </div>
+
+    <div class="card" style="border-left:4px solid var(--primary);">
+      <div class="card-top"><strong>📆 Próximos Feriados Cadastrados</strong><span class="badge b-blue">${ferFut.length}</span></div>
+      <div style="font-size:12px;color:var(--text);margin-bottom:8px;">${ferFut.length ? ferFut.map(f=>`• ${ymdToBR(f.data)} — ${esc(f.nome)}`).join('<br>') : 'Nenhum feriado futuro cadastrado.'}</div>
+      <button class="btn-outline" onclick="openView('banco_horas')">Ver Banco de Horas →</button>
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// INICIALIZAÇÃO
+// ============================================================
+window.addEventListener('DOMContentLoaded', () => {
+  loadKmDefaults();
+  fetchGoogleReviews();
+  loadAllData();
+  setInterval(() => loadAllData(false), 120000);
+  setInterval(checkLateOrders, 30000);
+});
+</script>
+</body>
+</html>
