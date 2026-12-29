@@ -6,6 +6,30 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Mundo Carol • Painel Executivo</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23dc2626'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,Helvetica,sans-serif' font-weight='900' font-size='31'%3EPE%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" id="appleTouchIcon">
+<link rel="alternate icon" type="image/png" id="pngFavicon">
+<script>
+  (function() {
+    try {
+      var c = document.createElement('canvas');
+      c.width = 180; c.height = 180;
+      var ctx = c.getContext('2d');
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(0, 0, 180, 180, 36) : ctx.fillRect(0, 0, 180, 180);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 88px Arial, Helvetica, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('PE', 90, 96);
+      var png = c.toDataURL('image/png');
+      document.getElementById('appleTouchIcon').href = png;
+      document.getElementById('pngFavicon').href = png;
+    } catch (e) {}
+  })();
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
